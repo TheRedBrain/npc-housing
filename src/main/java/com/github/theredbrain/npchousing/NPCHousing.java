@@ -14,7 +14,7 @@ public class NPCHousing implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		LOGGER.info("Housing your NPCs since 2024!");
+		LOGGER.info("Housing your NPCs since 2026!");
 
 		BlockRegistry.init();
 		EntityRegistry.init();
