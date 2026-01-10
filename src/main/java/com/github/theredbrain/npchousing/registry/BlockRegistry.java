@@ -2,26 +2,42 @@ package com.github.theredbrain.npchousing.registry;
 
 import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.block.NPCHousingBlock;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
-import net.minecraft.block.Block;
-import net.minecraft.block.MapColor;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemGroups;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+import java.util.List;
 
 public class BlockRegistry {
 
-	public static final Block NPC_HOUSING_BLOCK = registerBlock("npc_housing_block", new NPCHousingBlock(FabricBlockSettings.create().mapColor(MapColor.LIGHT_GRAY).requiresTool().strength(-1.0f, 3600000.0f).dropsNothing()), ItemGroups.FUNCTIONAL);
+	public static ResourceKey<Block> NPC_HOUSE_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, NPCHousing.identifier("npc_house"));
+	public static ResourceKey<Item> NPC_HOUSE_ITEM_KEY = ResourceKey.create(Registries.ITEM, NPCHousing.identifier("npc_house"));
+	public static final Block NPC_HOUSE_BLOCK = registerBlock(
+			NPC_HOUSE_BLOCK_KEY,
+			NPC_HOUSE_ITEM_KEY,
+			new NPCHousingBlock(
+					BlockBehaviour.Properties.of()
+							.setId(NPC_HOUSE_BLOCK_KEY)
+							.mapColor(MapColor.METAL)
+							.requiresCorrectToolForDrops()
+							.strength(-1.0f, 3600000.0f)
+			), List.of(CreativeModeTabs.FUNCTIONAL_BLOCKS));
 
-	private static Block registerBlock(String name, Block block, RegistryKey<ItemGroup> itemGroup) {
-		Registry.register(Registries.ITEM, NPCHousing.identifier(name), new BlockItem(block, new FabricItemSettings()));
-		ItemGroupEvents.modifyEntriesEvent(itemGroup).register(content -> content.add(block));
-		return Registry.register(Registries.BLOCK, NPCHousing.identifier(name), block);
+	private static Block registerBlock(ResourceKey<Block> block_key, ResourceKey<Item> item_key, Block block, List<ResourceKey<CreativeModeTab>> creativeModeTabList) {
+		for (ResourceKey<CreativeModeTab> creativeModeTab : creativeModeTabList) {
+			ItemGroupEvents.modifyEntriesEvent(creativeModeTab).register(content -> content.accept(block));
+		}
+		Registry.register(BuiltInRegistries.ITEM, item_key, new BlockItem(block, new Item.Properties().setId(item_key)));
+		return Registry.register(BuiltInRegistries.BLOCK, block_key, block);
 	}
 
 	public static void init() {

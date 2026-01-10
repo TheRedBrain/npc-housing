@@ -1,86 +1,87 @@
 package com.github.theredbrain.npchousing.block;
 
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
-import com.github.theredbrain.npchousing.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockRenderType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
-public class NPCHousingBlock extends /*Rotated*/BlockWithEntity {
-	public static final MapCodec<NPCHousingBlock> CODEC = createCodec(NPCHousingBlock::new);
-	public NPCHousingBlock(AbstractBlock.Settings settings) {
-		super(settings);
-	}
+public class NPCHousingBlock extends /*Rotated*/BaseEntityBlock {
+    public static final MapCodec<NPCHousingBlock> CODEC = simpleCodec(NPCHousingBlock::new);
 
-	public MapCodec<NPCHousingBlock> getCodec() {
-		return CODEC;
-	}
+    public NPCHousingBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
 
-	@Nullable
-	@Override
-	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-		return new NPCHousingBlockEntity(pos, state);
-	}
+    @Override
+    public MapCodec<NPCHousingBlock> codec() {
+        return CODEC;
+    }
 
-	@Nullable
-	@Override
-	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return validateTicker(type, EntityRegistry.NPC_HOUSING_BLOCK_ENTITY, NPCHousingBlockEntity::tick);
-	}
+    @Override
+    public @org.jspecify.annotations.Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new NPCHousingBlockEntity(blockPos, blockState);
+    }
 
-	@Override
-	public BlockRenderType getRenderType(BlockState state) {
-		return BlockRenderType.MODEL;
-	}
+    public <T extends BlockEntity> @org.jspecify.annotations.Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+        return createTickerHelper(blockEntityType, EntityRegistry.NPC_HOUSING_BLOCK_ENTITY, NPCHousingBlockEntity::tick);
+    }
 
-	@Override
-	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-		BlockEntity blockEntity = world.getBlockEntity(pos);
-		if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
-			((DuckPlayerEntityMixin) player).npchousing$openNPCHousingBlockScreen(npcHousingBlockEntity);
-			return ActionResult.success(world.isClient);
-		}
-		return ActionResult.PASS;
-	}
+    @Override
+    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+        if (!level.isClientSide()) {
+            player.openMenu(blockState.getMenuProvider(level, blockPos));
+            player.awardStat(Stats.INTERACT_WITH_ANVIL);
+        }
+//		if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
+//			((DuckPlayerEntityMixin) player).npchousing$openNPCHousingBlockScreen(npcHousingBlockEntity);
+//			return ActionResult.success(world.isClient);
+//		}
 
-	@Override
-	protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-		// TODO remove entry from housingMap
+        return InteractionResult.SUCCESS;
+    }
 
-		super.onStateReplaced(state, world, pos, newState, moved);
-	}
+//	@org.jspecify.annotations.Nullable
+//	@Override
+//	protected MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
+//		return new SimpleMenuProvider((i, inventory, player) -> new ModularEquipmentForgeMenu(i, inventory, ContainerLevelAccess.create(level, blockPos)), CONTAINER_TITLE);
+//	}
 
-	@Override
-	public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
-		// TODO add entry to housingMap
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+        // TODO remove entry from housingMap
 
-		super.onPlaced(world, pos, state, placer, itemStack);
-	}
+        return super.getStateForPlacement(blockPlaceContext);
+    }
 
-	private static String getWorldOwnerUUIDString(World world) {
-		if (world != null) {
-			String worldRegistryKey = world.getRegistryKey().getValue().getPath();
-			String[] parts = worldRegistryKey.split("_");
-			String uuidString = parts[0];
+    @Override
+    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        // TODO add entry to housingMap
+
+        super.onPlace(blockState, level, blockPos, blockState2, bl);
+    }
+
+    private static String getWorldOwnerUUIDString(Level level) {
+        if (level != null) {
+            String worldRegistryKey = level.dimension().registryKey().identifier().getPath();
+            String[] parts = worldRegistryKey.split("_");
+            String uuidString = parts[0];
 //			if (UUIDUtilities.isStringValidUUID(uuidString)) {
 //				return uuidString;
 //			}
-		}
-		return "";
-	}
+        }
+        return "";
+    }
 
 }

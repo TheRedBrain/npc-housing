@@ -1,21 +1,20 @@
 package com.github.theredbrain.npchousing.gui.screen.ingame;
 
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
-import com.github.theredbrain.scriptblocks.ScriptBlocksMod;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.CyclingButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.util.NarratorManager;
-import net.minecraft.screen.ScreenTexts;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.StringIdentifiable;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.StringRepresentable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,134 +23,134 @@ import java.util.Optional;
 
 @Environment(value = EnvType.CLIENT)
 public class NPCHousingScreen extends Screen {
-	// adventure
-	private static final Text TITLE_OWNER_LABEL_TEXT = Text.translatable("gui.housing_screen.title.owner");
-	private static final Text TITLE_CO_OWNER_LABEL_TEXT = Text.translatable("gui.housing_screen.title.co_owner");
-	private static final Text TITLE_CO_OWNER_LIST_LABEL_TEXT = Text.translatable("gui.housing_screen.co_owner_list.title");
-	private static final Text TITLE_CO_OWNER_LIST_DESCRIPTION_LABEL_TEXT = Text.translatable("gui.housing_screen.co_owner_list.description");
-	private static final Text TITLE_TRUSTED_LABEL_TEXT = Text.translatable("gui.housing_screen.title.trusted");
-	private static final Text TITLE_TRUSTED_LIST_LABEL_TEXT = Text.translatable("gui.housing_screen.trusted_list.title");
-	private static final Text TITLE_TRUSTED_LIST_DESCRIPTION_LABEL_TEXT = Text.translatable("gui.housing_screen.trusted_list.description");
-	private static final Text TITLE_GUEST_LABEL_TEXT = Text.translatable("gui.housing_screen.title.guest");
-	private static final Text TITLE_GUEST_LIST_LABEL_TEXT = Text.translatable("gui.housing_screen.guest_list.title");
-	private static final Text TITLE_GUEST_LIST_DESCRIPTION_LABEL_TEXT = Text.translatable("gui.housing_screen.guest_list.description");
-	private static final Text TITLE_STRANGER_LABEL_TEXT = Text.translatable("gui.housing_screen.title.stranger");
-	private static final Text LEAVE_CURRENT_HOUSE_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.leave_current_house_button_label");
-	private static final Text OPEN_RESET_HOUSE_SCREEN_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.open_reset_house_screen_button_label");
-	private static final Text TOGGLE_ADVENTURE_BUILDING_OFF_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.toggle_adventure_building_off_button_label");
-	private static final Text TOGGLE_ADVENTURE_BUILDING_ON_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.toggle_adventure_building_on_button_label");
-	private static final Text UNCLAIM_HOUSE_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.unclaim_house_button_label");
-	private static final Text CLAIM_HOUSE_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.claim_house_button_label");
-	private static final Text OPEN_CO_OWNER_LIST_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.open_co_owner_list_button_label");
-	private static final Text NEW_CO_OWNER_FIELD_PLACEHOLDER_TEXT = Text.translatable("gui.housing_screen.new_co_owner_field.place_holder");
-	private static final Text ADD_NEW_CO_OWNER_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.add_new_co_owner_button_label");
-	private static final Text OPEN_TRUSTED_PERSONS_LIST_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.open_trusted_list_button_label");
-	private static final Text NEW_TRUSTED_PERSON_FIELD_PLACEHOLDER_TEXT = Text.translatable("gui.housing_screen.new_trusted_person_field.place_holder");
-	private static final Text ADD_NEW_TRUSTED_PERSON_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.add_new_trusted_person_button_label");
-	private static final Text OPEN_GUEST_LIST_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.open_guest_list_button_label");
-	private static final Text NEW_GUEST_FIELD_PLACEHOLDER_TEXT = Text.translatable("gui.housing_screen.new_guest_field.place_holder");
-	private static final Text ADD_NEW_GUEST_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.add_new_guest_button_label");
-	private static final Text REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_screen.remove_list_entry_button_label");
+    // adventure
+    private static final Component TITLE_OWNER_LABEL_TEXT = Component.translatable("gui.housing_screen.title.owner");
+    private static final Component TITLE_CO_OWNER_LABEL_TEXT = Component.translatable("gui.housing_screen.title.co_owner");
+    private static final Component TITLE_CO_OWNER_LIST_LABEL_TEXT = Component.translatable("gui.housing_screen.co_owner_list.title");
+    private static final Component TITLE_CO_OWNER_LIST_DESCRIPTION_LABEL_TEXT = Component.translatable("gui.housing_screen.co_owner_list.description");
+    private static final Component TITLE_TRUSTED_LABEL_TEXT = Component.translatable("gui.housing_screen.title.trusted");
+    private static final Component TITLE_TRUSTED_LIST_LABEL_TEXT = Component.translatable("gui.housing_screen.trusted_list.title");
+    private static final Component TITLE_TRUSTED_LIST_DESCRIPTION_LABEL_TEXT = Component.translatable("gui.housing_screen.trusted_list.description");
+    private static final Component TITLE_GUEST_LABEL_TEXT = Component.translatable("gui.housing_screen.title.guest");
+    private static final Component TITLE_GUEST_LIST_LABEL_TEXT = Component.translatable("gui.housing_screen.guest_list.title");
+    private static final Component TITLE_GUEST_LIST_DESCRIPTION_LABEL_TEXT = Component.translatable("gui.housing_screen.guest_list.description");
+    private static final Component TITLE_STRANGER_LABEL_TEXT = Component.translatable("gui.housing_screen.title.stranger");
+    private static final Component LEAVE_CURRENT_HOUSE_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.leave_current_house_button_label");
+    private static final Component OPEN_RESET_HOUSE_SCREEN_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.open_reset_house_screen_button_label");
+    private static final Component TOGGLE_ADVENTURE_BUILDING_OFF_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.toggle_adventure_building_off_button_label");
+    private static final Component TOGGLE_ADVENTURE_BUILDING_ON_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.toggle_adventure_building_on_button_label");
+    private static final Component UNCLAIM_HOUSE_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.unclaim_house_button_label");
+    private static final Component CLAIM_HOUSE_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.claim_house_button_label");
+    private static final Component OPEN_CO_OWNER_LIST_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.open_co_owner_list_button_label");
+    private static final Component NEW_CO_OWNER_FIELD_PLACEHOLDER_TEXT = Component.translatable("gui.housing_screen.new_co_owner_field.place_holder");
+    private static final Component ADD_NEW_CO_OWNER_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.add_new_co_owner_button_label");
+    private static final Component OPEN_TRUSTED_PERSONS_LIST_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.open_trusted_list_button_label");
+    private static final Component NEW_TRUSTED_PERSON_FIELD_PLACEHOLDER_TEXT = Component.translatable("gui.housing_screen.new_trusted_person_field.place_holder");
+    private static final Component ADD_NEW_TRUSTED_PERSON_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.add_new_trusted_person_button_label");
+    private static final Component OPEN_GUEST_LIST_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.open_guest_list_button_label");
+    private static final Component NEW_GUEST_FIELD_PLACEHOLDER_TEXT = Component.translatable("gui.housing_screen.new_guest_field.place_holder");
+    private static final Component ADD_NEW_GUEST_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.add_new_guest_button_label");
+    private static final Component REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_screen.remove_list_entry_button_label");
 
-	// creative
-	private static final Text HIDE_INFLUENCE_AREA_LABEL_TEXT = Text.translatable("gui.housing_screen.hide_influence_area_label");
-	private static final Text SHOW_INFLUENCE_AREA_LABEL_TEXT = Text.translatable("gui.housing_screen.show_influence_area_label");
-	private static final Text INFLUENCE_AREA_DIMENSIONS_LABEL_TEXT = Text.translatable("gui.housing_screen.influence_area_dimensions_label");
-	private static final Text INFLUENCE_AREA_POSITION_OFFET_LABEL_TEXT = Text.translatable("gui.housing_screen.influence_area_position_offset_label");
-	private static final Text RESET_OWNER_BUTTON_LABEL_TEXT = Text.translatable("gui.housing_block.reset_owner_button_label");
-	private static final Text TRIGGERED_BLOCK_POSITION_OFFSET_LABEL_TEXT = Text.translatable("gui.triggered_block.triggeredBlockPositionOffset");
-	public static final Identifier BACKGROUND_176_166_TEXTURE = Identifier.of("scriptblocks", "textures/gui/container/generic_176_166_background.png");
-	public static final Identifier BACKGROUND_218_95_TEXTURE = ScriptBlocksMod.identifier("textures/gui/container/generic_218_95_background.png");
-	public static final Identifier BACKGROUND_218_71_TEXTURE = ScriptBlocksMod.identifier("textures/gui/container/generic_218_71_background.png");
-	private static final Identifier PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE = ScriptBlocksMod.identifier("container/housing_screen/player_lists_scroller_background");
-	private static final Identifier SCROLLER_TEXTURE = ScriptBlocksMod.identifier("container/scroller");
+    // creative
+    private static final Component HIDE_INFLUENCE_AREA_LABEL_TEXT = Component.translatable("gui.housing_screen.hide_influence_area_label");
+    private static final Component SHOW_INFLUENCE_AREA_LABEL_TEXT = Component.translatable("gui.housing_screen.show_influence_area_label");
+    private static final Component INFLUENCE_AREA_DIMENSIONS_LABEL_TEXT = Component.translatable("gui.housing_screen.influence_area_bounds_label");
+    private static final Component INFLUENCE_AREA_POSITION_OFFET_LABEL_TEXT = Component.translatable("gui.housing_screen.influence_area_position_offset_label");
+    private static final Component RESET_OWNER_BUTTON_LABEL_TEXT = Component.translatable("gui.housing_block.reset_owner_button_label");
+    private static final Component TRIGGERED_BLOCK_POSITION_OFFSET_LABEL_TEXT = Component.translatable("gui.triggered_block.triggeredBlockPositionOffset");
+    public static final Identifier BACKGROUND_176_166_TEXTURE = Identifier.fromNamespaceAndPath("scriptblocks", "textures/gui/container/generic_176_166_background.png");
+//    public static final Identifier BACKGROUND_218_95_TEXTURE = ScriptBlocksMod.identifier("textures/gui/container/generic_218_95_background.png");
+//    public static final Identifier BACKGROUND_218_71_TEXTURE = ScriptBlocksMod.identifier("textures/gui/container/generic_218_71_background.png");
+//    private static final Identifier PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE = ScriptBlocksMod.identifier("container/housing_screen/player_lists_scroller_background");
+//    private static final Identifier SCROLLER_TEXTURE = ScriptBlocksMod.identifier("container/scroller");
 
-	private final NPCHousingBlockEntity npcHousingBlockEntity;
+    private final NPCHousingBlockEntity npcHousingBlockEntity;
 
-	//region adventure widgets
-//	private ButtonWidget leaveCurrentHouseButton;
+    //region adventure widgets
+//	private Button leaveCurrentHouseButton;
 //
-//	private ButtonWidget openResetHouseScreenButton;
-//	private ButtonWidget resetHouseButton;
-//	private ButtonWidget closeResetHouseScreenButton;
+//	private Button openResetHouseScreenButton;
+//	private Button resetHouseButton;
+//	private Button closeResetHouseScreenButton;
 //
-//	private ButtonWidget toggleAdventureBuildingEffectButton;
-//	private ButtonWidget unclaimHouseButton;
-//	private ButtonWidget claimHouseButton;
+//	private Button toggleAdventureBuildingEffectButton;
+//	private Button unclaimHouseButton;
+//	private Button claimHouseButton;
 
-	private ButtonWidget openCoOwnerListScreenButton;
-	private TextFieldWidget newCoOwnerField;
-	private ButtonWidget addNewCoOwnerButton;
-	private ButtonWidget removeCoOwnerListEntryButton0;
-	private ButtonWidget removeCoOwnerListEntryButton1;
-	private ButtonWidget removeCoOwnerListEntryButton2;
-	private ButtonWidget removeCoOwnerListEntryButton3;
-	private ButtonWidget removeCoOwnerListEntryButton4;
+    private Button openCoOwnerListScreenButton;
+    private EditBox newCoOwnerField;
+    private Button addNewCoOwnerButton;
+    private Button removeCoOwnerListEntryButton0;
+    private Button removeCoOwnerListEntryButton1;
+    private Button removeCoOwnerListEntryButton2;
+    private Button removeCoOwnerListEntryButton3;
+    private Button removeCoOwnerListEntryButton4;
 
-//	private ButtonWidget openTrustedPersonsListScreenButton;
-//	private TextFieldWidget newTrustedPersonField;
-//	private ButtonWidget addNewTrustedPersonButton;
-//	private ButtonWidget removeTrustedPersonListEntryButton0;
-//	private ButtonWidget removeTrustedPersonListEntryButton1;
-//	private ButtonWidget removeTrustedPersonListEntryButton2;
-//	private ButtonWidget removeTrustedPersonListEntryButton3;
-//	private ButtonWidget removeTrustedPersonListEntryButton4;
+//	private Button openTrustedPersonsListScreenButton;
+//	private EditBox newTrustedPersonField;
+//	private Button addNewTrustedPersonButton;
+//	private Button removeTrustedPersonListEntryButton0;
+//	private Button removeTrustedPersonListEntryButton1;
+//	private Button removeTrustedPersonListEntryButton2;
+//	private Button removeTrustedPersonListEntryButton3;
+//	private Button removeTrustedPersonListEntryButton4;
 //
-//	private ButtonWidget openGuestListScreenButton;
-//	private TextFieldWidget newGuestField;
-//	private ButtonWidget addNewGuestButton;
-//	private ButtonWidget removeGuestListEntryButton0;
-//	private ButtonWidget removeGuestListEntryButton1;
-//	private ButtonWidget removeGuestListEntryButton2;
-//	private ButtonWidget removeGuestListEntryButton3;
-//	private ButtonWidget removeGuestListEntryButton4;
+//	private Button openGuestListScreenButton;
+//	private EditBox newGuestField;
+//	private Button addNewGuestButton;
+//	private Button removeGuestListEntryButton0;
+//	private Button removeGuestListEntryButton1;
+//	private Button removeGuestListEntryButton2;
+//	private Button removeGuestListEntryButton3;
+//	private Button removeGuestListEntryButton4;
 
-	private ButtonWidget closeListEditScreensButton;
+    private Button closeListEditScreensButton;
 
-//	private ButtonWidget closeAdventureScreenButton;
-	//endregion adventure widgets
-	//region creative widgets
-	private CyclingButtonWidget<CreativeScreenPage> creativeScreenPageButton;
-	private CyclingButtonWidget<Boolean> showRestrictBlockBreakingAreaButton;
-	private TextFieldWidget restrictBlockBreakingAreaDimensionsXField;
-	private TextFieldWidget restrictBlockBreakingAreaDimensionsYField;
-	private TextFieldWidget restrictBlockBreakingAreaDimensionsZField;
-	private TextFieldWidget restrictBlockBreakingAreaPositionOffsetXField;
-	private TextFieldWidget restrictBlockBreakingAreaPositionOffsetYField;
-	private TextFieldWidget restrictBlockBreakingAreaPositionOffsetZField;
-//	private TextFieldWidget triggeredBlockPositionOffsetXField;
-//	private TextFieldWidget triggeredBlockPositionOffsetYField;
-//	private TextFieldWidget triggeredBlockPositionOffsetZField;
-//	private CyclingButtonWidget<Boolean> toggleTriggeredBlockResetsButton;
+    //	private Button closeAdventureScreenButton;
+    //endregion adventure widgets
+    //region creative widgets
+    private CycleButton<CreativeScreenPage> creativeScreenPageButton;
+    private CycleButton<Boolean> showRestrictBlockBreakingAreaButton;
+    private EditBox restrictBlockBreakingAreaDimensionsXField;
+    private EditBox restrictBlockBreakingAreaDimensionsYField;
+    private EditBox restrictBlockBreakingAreaDimensionsZField;
+    private EditBox restrictBlockBreakingAreaPositionOffsetXField;
+    private EditBox restrictBlockBreakingAreaPositionOffsetYField;
+    private EditBox restrictBlockBreakingAreaPositionOffsetZField;
+    //	private EditBox triggeredBlockPositionOffsetXField;
+//	private EditBox triggeredBlockPositionOffsetYField;
+//	private EditBox triggeredBlockPositionOffsetZField;
+//	private CycleButton<Boolean> toggleTriggeredBlockResetsButton;
 //	private boolean triggeredBlockResets;
-//	private CyclingButtonWidget<HousingBlockEntity.OwnerMode> toggleOwnerModeButton;
-//	private ButtonWidget resetOwnerButton;
-	private ButtonWidget saveCreativeButton;
-	private ButtonWidget cancelCreativeButton;
-	//endregion creative widgets
-	private CreativeScreenPage creativeScreenPage;
-	private List<String> unlockedNPCs = new ArrayList<>(List.of());
-//	private List<String> trustedPersonsList = new ArrayList<>(List.of());
+//	private CycleButton<HousingBlockEntity.OwnerMode> toggleOwnerModeButton;
+//	private Button resetOwnerButton;
+    private Button saveCreativeButton;
+    private Button cancelCreativeButton;
+    //endregion creative widgets
+    private CreativeScreenPage creativeScreenPage;
+    private List<String> unlockedNPCs = new ArrayList<>(List.of());
+    //	private List<String> trustedPersonsList = new ArrayList<>(List.of());
 //	private List<String> guestList = new ArrayList<>(List.of());
-	private boolean showInfluenceArea = false;
-//	private boolean showResetHouseScreen = false;
-	private boolean showCoOwnerListScreen = false;
-//	private boolean showTrustedListScreen = false;
+    private boolean showInfluenceArea = false;
+    //	private boolean showResetHouseScreen = false;
+    private boolean showCoOwnerListScreen = false;
+    //	private boolean showTrustedListScreen = false;
 //	private boolean showGuestListScreen = false;
-	private int backgroundWidth;
-	private int backgroundHeight;
-	private int x;
-	private int y;
-	private int scrollPosition = 0;
-	private float scrollAmount = 0.0f;
-	private boolean mouseClicked = false;
+    private int backgroundWidth;
+    private int backgroundHeight;
+    private int x;
+    private int y;
+    private int scrollPosition = 0;
+    private float scrollAmount = 0.0f;
+    private boolean mouseClicked = false;
 //	private HousingBlockEntity.OwnerMode ownerMode = HousingBlockEntity.OwnerMode.DIMENSION_OWNER;
 
-	public NPCHousingScreen(NPCHousingBlockEntity npcHousingBlockEntity) {
-		super(NarratorManager.EMPTY);
-		this.npcHousingBlockEntity = npcHousingBlockEntity;
-		this.creativeScreenPage = CreativeScreenPage.HOUSE;
-	}
+    public NPCHousingScreen(NPCHousingBlockEntity npcHousingBlockEntity) {
+        super(Component.empty());// TODO
+        this.npcHousingBlockEntity = npcHousingBlockEntity;
+        this.creativeScreenPage = CreativeScreenPage.HOUSE;
+    }
 
 //	private void openResetHouseScreen() {
 //		this.showResetHouseScreen = true;
@@ -166,11 +165,11 @@ public class NPCHousingScreen extends Screen {
 //	private void openListScreen(int listType) {
 ////		if (listType == 0) {
 //			this.showCoOwnerListScreen = true;
-////		} else if (listType == 1) {
+////        } else if (listType == 1) {
 ////			this.showTrustedListScreen = true;
-////		} else if (listType == 2) {
+////        } else if (listType == 2) {
 ////			this.showGuestListScreen = true;
-////		}
+////        }
 //		this.scrollPosition = 0;
 //		this.scrollAmount = 0.0f;
 //		this.updateWidgets();
@@ -178,8 +177,9 @@ public class NPCHousingScreen extends Screen {
 //
 //	private void closeListScreens() {
 //		this.showCoOwnerListScreen = false;
-////		this.showTrustedListScreen = false;
-////		this.showGuestListScreen = false;
+
+    /// /		this.showTrustedListScreen = false;
+    /// /		this.showGuestListScreen = false;
 //		this.scrollPosition = 0;
 //		this.scrollAmount = 0.0f;
 //		this.updateHousingBlockAdventure();
@@ -211,24 +211,23 @@ public class NPCHousingScreen extends Screen {
 //		this.scrollAmount = 0.0f;
 //		this.updateWidgets();
 //	}
+    private void onDone() {
+        this.updateNPCHousingBlock();
+        this.onClose();
+    }
 
-	private void done() {
-		this.updateNPCHousingBlock();
-			this.close();
-	}
-
-	private void cancel() {
-		// TODO reset blockEntity?
-		this.close();
-	}
+    private void onCancel() {
+        // TODO reset blockEntity?
+        this.onClose();
+    }
 
 //	private void leaveCurrentHouse() {
 //		ClientPlayNetworking.send(new LeaveHouseFromHousingScreenPacket());
 //		this.close();
 //	}
 
-	@Override
-	protected void init() {
+    @Override
+    protected void init() {
 //		this.coOwnerList.clear();
 //		this.trustedPersonsList.clear();
 //		this.guestList.clear();
@@ -236,7 +235,7 @@ public class NPCHousingScreen extends Screen {
 //			this.coOwnerList.addAll(this.npcHousingBlockEntity.getCoOwnerList());
 //			this.trustedPersonsList.addAll(this.npcHousingBlockEntity.getTrustedList());
 //			this.guestList.addAll(this.npcHousingBlockEntity.getGuestList());
-			this.showInfluenceArea = npcHousingBlockEntity.getShowInfluenceArea();
+        this.showInfluenceArea = npcHousingBlockEntity.getShowInfluenceArea();
 //			this.ownerMode = npcHousingBlockEntity.getOwnerMode();
 //		}
 //		if (this.currentPermissionLevel == 0) {
@@ -255,152 +254,152 @@ public class NPCHousingScreen extends Screen {
 //			this.x = (this.width - this.backgroundWidth) / 2;
 //			this.y = (this.height - this.backgroundHeight) / 2;
 //		} else {
-			this.backgroundWidth = 176;
-			this.backgroundHeight = 166;
-			this.x = (this.width - this.backgroundWidth) / 2;
-			this.y = (this.height - this.backgroundHeight) / 2;
+        this.backgroundWidth = 176;
+        this.backgroundHeight = 166;
+        this.x = (this.width - this.backgroundWidth) / 2;
+        this.y = (this.height - this.backgroundHeight) / 2;
 
-		super.init();
-		//region adventure screen
+        super.init();
+        //region adventure screen
 
-//		this.resetHouseButton = this.addDrawableChild(ButtonWidget.builder(ScreenTexts.PROCEED, button -> this.resetHouse()).dimensions(this.x + 7, this.y + this.backgroundHeight - 27, this.backgroundWidth / 2 - 18, 20).build());
-//		this.closeResetHouseScreenButton = this.addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.closeResetHouseScreen()).dimensions(this.x + this.backgroundWidth / 2 - 18 + 7, this.y + this.backgroundHeight - 27, this.backgroundWidth / 2 - 18, 20).build());
+//		this.resetHouseButton = this.addWidget(Button.builder(CommonComponents.PROCEED, button -> this.resetHouse()).bounds(this.x + 7, this.y + this.backgroundHeight - 27, this.backgroundWidth / 2 - 18, 20).build());
+//		this.closeResetHouseScreenButton = this.addWidget(Button.builder(CommonComponents.CANCEL, button -> this.closeResetHouseScreen()).bounds(this.x + this.backgroundWidth / 2 - 18 + 7, this.y + this.backgroundHeight - 27, this.backgroundWidth / 2 - 18, 20).build());
 
-//		this.removeCoOwnerListEntryButton0 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(0, 0)).dimensions(this.x + this.backgroundWidth - 57, this.y + 33, 50, 20).build());
-//		this.removeCoOwnerListEntryButton1 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(1, 0)).dimensions(this.x + this.backgroundWidth - 57, this.y + 57, 50, 20).build());
-//		this.removeCoOwnerListEntryButton2 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(2, 0)).dimensions(this.x + this.backgroundWidth - 57, this.y + 81, 50, 20).build());
-//		this.removeCoOwnerListEntryButton3 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(3, 0)).dimensions(this.x + this.backgroundWidth - 57, this.y + 105, 50, 20).build());
-//		this.removeCoOwnerListEntryButton4 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(4, 0)).dimensions(this.x + this.backgroundWidth - 57, this.y + 129, 50, 20).build());
-//		this.newCoOwnerField = new TextFieldWidget(this.textRenderer, this.x + 7, this.y + this.backgroundHeight - 27 - 24, this.backgroundWidth - 57 - 7 - 4, 20, Text.empty());
+//		this.removeCoOwnerListEntryButton0 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(0, 0)).bounds(this.x + this.backgroundWidth - 57, this.y + 33, 50, 20).build());
+//		this.removeCoOwnerListEntryButton1 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(1, 0)).bounds(this.x + this.backgroundWidth - 57, this.y + 57, 50, 20).build());
+//		this.removeCoOwnerListEntryButton2 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(2, 0)).bounds(this.x + this.backgroundWidth - 57, this.y + 81, 50, 20).build());
+//		this.removeCoOwnerListEntryButton3 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(3, 0)).bounds(this.x + this.backgroundWidth - 57, this.y + 105, 50, 20).build());
+//		this.removeCoOwnerListEntryButton4 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(4, 0)).bounds(this.x + this.backgroundWidth - 57, this.y + 129, 50, 20).build());
+//		this.newCoOwnerField = new EditBox(this.font, this.x + 7, this.y + this.backgroundHeight - 27 - 24, this.backgroundWidth - 57 - 7 - 4, 20, Component.empty());
 //		this.newCoOwnerField.setMaxLength(128);
 //		this.newCoOwnerField.setPlaceholder(NEW_CO_OWNER_FIELD_PLACEHOLDER_TEXT);
-//		this.addSelectableChild(this.newCoOwnerField);
-//		this.addNewCoOwnerButton = this.addDrawableChild(ButtonWidget.builder(ADD_NEW_CO_OWNER_BUTTON_LABEL_TEXT, button -> this.addNewEntryToList(this.newCoOwnerField.getText(), 0)).dimensions(this.x + this.backgroundWidth - 57, this.y + this.backgroundHeight - 27 - 24, 50, 20).build());
+//		this.addWidget(this.newCoOwnerField);
+//		this.addNewCoOwnerButton = this.addWidget(Button.builder(ADD_NEW_CO_OWNER_BUTTON_LABEL_TEXT, button -> this.addNewEntryToList(this.newCoOwnerField.getText(), 0)).bounds(this.x + this.backgroundWidth - 57, this.y + this.backgroundHeight - 27 - 24, 50, 20).build());
 
-//		this.removeTrustedPersonListEntryButton0 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(0, 1)).dimensions(this.x + this.backgroundWidth - 57, this.y + 33, 50, 20).build());
-//		this.removeTrustedPersonListEntryButton1 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(1, 1)).dimensions(this.x + this.backgroundWidth - 57, this.y + 57, 50, 20).build());
-//		this.removeTrustedPersonListEntryButton2 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(2, 1)).dimensions(this.x + this.backgroundWidth - 57, this.y + 81, 50, 20).build());
-//		this.removeTrustedPersonListEntryButton3 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(3, 1)).dimensions(this.x + this.backgroundWidth - 57, this.y + 105, 50, 20).build());
-//		this.removeTrustedPersonListEntryButton4 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(4, 1)).dimensions(this.x + this.backgroundWidth - 57, this.y + 129, 50, 20).build());
-//		this.newTrustedPersonField = new TextFieldWidget(this.textRenderer, this.x + 7, this.y + this.backgroundHeight - 27 - 24, this.backgroundWidth - 57 - 7 - 4, 20, Text.empty());
+//		this.removeTrustedPersonListEntryButton0 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(0, 1)).bounds(this.x + this.backgroundWidth - 57, this.y + 33, 50, 20).build());
+//		this.removeTrustedPersonListEntryButton1 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(1, 1)).bounds(this.x + this.backgroundWidth - 57, this.y + 57, 50, 20).build());
+//		this.removeTrustedPersonListEntryButton2 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(2, 1)).bounds(this.x + this.backgroundWidth - 57, this.y + 81, 50, 20).build());
+//		this.removeTrustedPersonListEntryButton3 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(3, 1)).bounds(this.x + this.backgroundWidth - 57, this.y + 105, 50, 20).build());
+//		this.removeTrustedPersonListEntryButton4 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(4, 1)).bounds(this.x + this.backgroundWidth - 57, this.y + 129, 50, 20).build());
+//		this.newTrustedPersonField = new EditBox(this.font, this.x + 7, this.y + this.backgroundHeight - 27 - 24, this.backgroundWidth - 57 - 7 - 4, 20, Component.empty());
 //		this.newTrustedPersonField.setMaxLength(128);
 //		this.newTrustedPersonField.setPlaceholder(NEW_TRUSTED_PERSON_FIELD_PLACEHOLDER_TEXT);
-//		this.addSelectableChild(this.newTrustedPersonField);
-//		this.addNewTrustedPersonButton = this.addDrawableChild(ButtonWidget.builder(ADD_NEW_TRUSTED_PERSON_BUTTON_LABEL_TEXT, button -> this.addNewEntryToList(this.newTrustedPersonField.getText(), 1)).dimensions(this.x + this.backgroundWidth - 57, this.y + this.backgroundHeight - 27 - 24, 50, 20).build());
+//		this.addWidget(this.newTrustedPersonField);
+//		this.addNewTrustedPersonButton = this.addWidget(Button.builder(ADD_NEW_TRUSTED_PERSON_BUTTON_LABEL_TEXT, button -> this.addNewEntryToList(this.newTrustedPersonField.getText(), 1)).bounds(this.x + this.backgroundWidth - 57, this.y + this.backgroundHeight - 27 - 24, 50, 20).build());
 //
-//		this.removeGuestListEntryButton0 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(0, 2)).dimensions(this.x + this.backgroundWidth - 57, this.y + 33, 50, 20).build());
-//		this.removeGuestListEntryButton1 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(1, 2)).dimensions(this.x + this.backgroundWidth - 57, this.y + 57, 50, 20).build());
-//		this.removeGuestListEntryButton2 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(2, 2)).dimensions(this.x + this.backgroundWidth - 57, this.y + 81, 50, 20).build());
-//		this.removeGuestListEntryButton3 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(3, 2)).dimensions(this.x + this.backgroundWidth - 57, this.y + 105, 50, 20).build());
-//		this.removeGuestListEntryButton4 = this.addDrawableChild(ButtonWidget.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(4, 2)).dimensions(this.x + this.backgroundWidth - 57, this.y + 129, 50, 20).build());
-//		this.newGuestField = new TextFieldWidget(this.textRenderer, this.x + 7, this.y + this.backgroundHeight - 27 - 24, this.backgroundWidth - 57 - 7 - 4, 20, Text.empty());
+//		this.removeGuestListEntryButton0 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(0, 2)).bounds(this.x + this.backgroundWidth - 57, this.y + 33, 50, 20).build());
+//		this.removeGuestListEntryButton1 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(1, 2)).bounds(this.x + this.backgroundWidth - 57, this.y + 57, 50, 20).build());
+//		this.removeGuestListEntryButton2 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(2, 2)).bounds(this.x + this.backgroundWidth - 57, this.y + 81, 50, 20).build());
+//		this.removeGuestListEntryButton3 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(3, 2)).bounds(this.x + this.backgroundWidth - 57, this.y + 105, 50, 20).build());
+//		this.removeGuestListEntryButton4 = this.addWidget(Button.builder(REMOVE_LIST_ENTRY_BUTTON_LABEL_TEXT, button -> this.removeEntryFromList(4, 2)).bounds(this.x + this.backgroundWidth - 57, this.y + 129, 50, 20).build());
+//		this.newGuestField = new EditBox(this.font, this.x + 7, this.y + this.backgroundHeight - 27 - 24, this.backgroundWidth - 57 - 7 - 4, 20, Component.empty());
 //		this.newGuestField.setMaxLength(128);
 //		this.newGuestField.setPlaceholder(NEW_GUEST_FIELD_PLACEHOLDER_TEXT);
-//		this.addSelectableChild(this.newGuestField);
-//		this.addNewGuestButton = this.addDrawableChild(ButtonWidget.builder(ADD_NEW_GUEST_BUTTON_LABEL_TEXT, button -> this.addNewEntryToList(this.newGuestField.getText(), 2)).dimensions(this.x + this.backgroundWidth - 57, this.y + this.backgroundHeight - 27 - 24, 50, 20).build());
+//		this.addWidget(this.newGuestField);
+//		this.addNewGuestButton = this.addWidget(Button.builder(ADD_NEW_GUEST_BUTTON_LABEL_TEXT, button -> this.addNewEntryToList(this.newGuestField.getText(), 2)).bounds(this.x + this.backgroundWidth - 57, this.y + this.backgroundHeight - 27 - 24, 50, 20).build());
 
-//		this.closeListEditScreensButton = this.addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.closeListScreens()).dimensions(this.x + 7, this.y + this.backgroundHeight - 27, this.backgroundWidth - 14, 20).build());
+//		this.closeListEditScreensButton = this.addWidget(Button.builder(CommonComponents.CANCEL, button -> this.closeListScreens()).bounds(this.x + 7, this.y + this.backgroundHeight - 27, this.backgroundWidth - 14, 20).build());
 
 //		boolean isAdventureBuilding = false;
 //		if (this.client != null && this.client.player != null) {
 //			isAdventureBuilding = this.client.player.hasStatusEffect(StatusEffectsRegistry.BUILDING_MODE);
 //		}
-//		this.toggleAdventureBuildingEffectButton = this.addDrawableChild(ButtonWidget.builder(isAdventureBuilding ? TOGGLE_ADVENTURE_BUILDING_OFF_BUTTON_LABEL_TEXT : TOGGLE_ADVENTURE_BUILDING_ON_BUTTON_LABEL_TEXT, button -> this.toggleAdventureBuildingEffect()).dimensions(this.x + 7, this.y + 20, this.backgroundWidth - 14, 20).build());
+//		this.toggleAdventureBuildingEffectButton = this.addWidget(Button.builder(isAdventureBuilding ? TOGGLE_ADVENTURE_BUILDING_OFF_BUTTON_LABEL_TEXT : TOGGLE_ADVENTURE_BUILDING_ON_BUTTON_LABEL_TEXT, button -> this.toggleAdventureBuildingEffect()).bounds(this.x + 7, this.y + 20, this.backgroundWidth - 14, 20).build());
 
-//		this.openCoOwnerListScreenButton = this.addDrawableChild(ButtonWidget.builder(OPEN_CO_OWNER_LIST_BUTTON_LABEL_TEXT, button -> this.openListScreen(0)).dimensions(this.x + 7, this.y + 44, this.backgroundWidth - 14, 20).build());
-//		this.openTrustedPersonsListScreenButton = this.addDrawableChild(ButtonWidget.builder(OPEN_TRUSTED_PERSONS_LIST_BUTTON_LABEL_TEXT, button -> this.openListScreen(1)).dimensions(this.x + 7, this.y + 68, this.backgroundWidth - 14, 20).build());
-//		this.openGuestListScreenButton = this.addDrawableChild(ButtonWidget.builder(OPEN_GUEST_LIST_BUTTON_LABEL_TEXT, button -> this.openListScreen(2)).dimensions(this.x + 7, this.y + 92, this.backgroundWidth - 14, 20).build());
+//		this.openCoOwnerListScreenButton = this.addWidget(Button.builder(OPEN_CO_OWNER_LIST_BUTTON_LABEL_TEXT, button -> this.openListScreen(0)).bounds(this.x + 7, this.y + 44, this.backgroundWidth - 14, 20).build());
+//		this.openTrustedPersonsListScreenButton = this.addWidget(Button.builder(OPEN_TRUSTED_PERSONS_LIST_BUTTON_LABEL_TEXT, button -> this.openListScreen(1)).bounds(this.x + 7, this.y + 68, this.backgroundWidth - 14, 20).build());
+//		this.openGuestListScreenButton = this.addWidget(Button.builder(OPEN_GUEST_LIST_BUTTON_LABEL_TEXT, button -> this.openListScreen(2)).bounds(this.x + 7, this.y + 92, this.backgroundWidth - 14, 20).build());
 //
-//		this.openResetHouseScreenButton = this.addDrawableChild(ButtonWidget.builder(OPEN_RESET_HOUSE_SCREEN_BUTTON_LABEL_TEXT, button -> this.openResetHouseScreen()).dimensions(this.x + 7, this.y + 116, this.backgroundWidth - 14, 20).build());
+//		this.openResetHouseScreenButton = this.addWidget(Button.builder(OPEN_RESET_HOUSE_SCREEN_BUTTON_LABEL_TEXT, button -> this.openResetHouseScreen()).bounds(this.x + 7, this.y + 116, this.backgroundWidth - 14, 20).build());
 //
-//		this.unclaimHouseButton = this.addDrawableChild(ButtonWidget.builder(UNCLAIM_HOUSE_BUTTON_LABEL_TEXT, button -> this.trySetHouseOwner(false)).dimensions(this.x + 7, this.y + this.backgroundHeight - 27 - 48, this.backgroundWidth - 14, 20).build());
-//		this.claimHouseButton = this.addDrawableChild(ButtonWidget.builder(CLAIM_HOUSE_BUTTON_LABEL_TEXT, button -> this.trySetHouseOwner(true)).dimensions(this.x + 7, this.y + this.backgroundHeight - 27 - 48, this.backgroundWidth - 14, 20).build());
+//		this.unclaimHouseButton = this.addWidget(Button.builder(UNCLAIM_HOUSE_BUTTON_LABEL_TEXT, button -> this.trySetHouseOwner(false)).bounds(this.x + 7, this.y + this.backgroundHeight - 27 - 48, this.backgroundWidth - 14, 20).build());
+//		this.claimHouseButton = this.addWidget(Button.builder(CLAIM_HOUSE_BUTTON_LABEL_TEXT, button -> this.trySetHouseOwner(true)).bounds(this.x + 7, this.y + this.backgroundHeight - 27 - 48, this.backgroundWidth - 14, 20).build());
 //
-//		this.leaveCurrentHouseButton = this.addDrawableChild(ButtonWidget.builder(LEAVE_CURRENT_HOUSE_BUTTON_LABEL_TEXT, button -> this.leaveCurrentHouse()).dimensions(this.x + 7, this.y + this.backgroundHeight - 27 - 24, this.backgroundWidth - 14, 20).build());
+//		this.leaveCurrentHouseButton = this.addWidget(Button.builder(LEAVE_CURRENT_HOUSE_BUTTON_LABEL_TEXT, button -> this.leaveCurrentHouse()).bounds(this.x + 7, this.y + this.backgroundHeight - 27 - 24, this.backgroundWidth - 14, 20).build());
 //
-//		this.closeAdventureScreenButton = this.addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.cancel()).dimensions(this.x + 7, this.y + this.backgroundHeight - 27, this.backgroundWidth - 14, 20).build());
+//		this.closeAdventureScreenButton = this.addWidget(Button.builder(CommonComponents.CANCEL, button -> this.cancel()).bounds(this.x + 7, this.y + this.backgroundHeight - 27, this.backgroundWidth - 14, 20).build());
 
-		//endregion adventure screen
+        //endregion adventure screen
 
-		//region creative screen
-		this.creativeScreenPageButton = this.addDrawableChild(CyclingButtonWidget.builder(CreativeScreenPage::asText).values((CreativeScreenPage[]) CreativeScreenPage.values()).initially(this.creativeScreenPage).omitKeyText().build(this.width / 2 - 154, 20, 300, 20, Text.empty(), (button, creativeScreenPage) -> {
-			this.creativeScreenPage = creativeScreenPage;
-			this.updateWidgets();
-		}));
+        //region creative screen
+        this.creativeScreenPageButton = this.addWidget(CycleButton.builder(CreativeScreenPage::getTranslatedName, this.creativeScreenPage).withValues((CreativeScreenPage[]) CreativeScreenPage.values()).displayOnlyValue().create(this.width / 2 - 154, 20, 300, 20, Component.empty(), (button, creativeScreenPage) -> {
+            this.creativeScreenPage = creativeScreenPage;
+            this.updateWidgets();
+        }));
 
-		// --- influence area page ---
+        // --- influence area page ---
 
-		this.showRestrictBlockBreakingAreaButton = this.addDrawableChild(CyclingButtonWidget.onOffBuilder(HIDE_INFLUENCE_AREA_LABEL_TEXT, SHOW_INFLUENCE_AREA_LABEL_TEXT).initially(this.showInfluenceArea).omitKeyText().build(this.width / 2 - 153, 45, 300, 20, Text.empty(), (button, showInfluenceArea) -> {
-			this.showInfluenceArea = showInfluenceArea;
-		}));
+        this.showRestrictBlockBreakingAreaButton = this.addWidget(CycleButton.booleanBuilder(HIDE_INFLUENCE_AREA_LABEL_TEXT, SHOW_INFLUENCE_AREA_LABEL_TEXT, this.showInfluenceArea).displayOnlyValue().create(this.width / 2 - 153, 45, 300, 20, Component.empty(), (button, showInfluenceArea) -> {
+            this.showInfluenceArea = showInfluenceArea;
+        }));
 
-		this.restrictBlockBreakingAreaDimensionsXField = new TextFieldWidget(this.textRenderer, this.width / 2 - 154, 80, 100, 20, Text.empty());
-		this.restrictBlockBreakingAreaDimensionsXField.setMaxLength(128);
-		this.restrictBlockBreakingAreaDimensionsXField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getInfluenceAreaDimensions().getX() : 0));
-		this.addSelectableChild(this.restrictBlockBreakingAreaDimensionsXField);
+        this.restrictBlockBreakingAreaDimensionsXField = new EditBox(this.font, this.width / 2 - 154, 80, 100, 20, Component.empty());
+        this.restrictBlockBreakingAreaDimensionsXField.setMaxLength(128);
+        this.restrictBlockBreakingAreaDimensionsXField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getInfluenceAreaDimensions().getX() : 0));
+        this.addWidget(this.restrictBlockBreakingAreaDimensionsXField);
 
-		this.restrictBlockBreakingAreaDimensionsYField = new TextFieldWidget(this.textRenderer, this.width / 2 - 50, 80, 100, 20, Text.empty());
-		this.restrictBlockBreakingAreaDimensionsYField.setMaxLength(128);
-		this.restrictBlockBreakingAreaDimensionsYField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getInfluenceAreaDimensions().getY() : 0));
-		this.addSelectableChild(this.restrictBlockBreakingAreaDimensionsYField);
+        this.restrictBlockBreakingAreaDimensionsYField = new EditBox(this.font, this.width / 2 - 50, 80, 100, 20, Component.empty());
+        this.restrictBlockBreakingAreaDimensionsYField.setMaxLength(128);
+        this.restrictBlockBreakingAreaDimensionsYField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getInfluenceAreaDimensions().getY() : 0));
+        this.addWidget(this.restrictBlockBreakingAreaDimensionsYField);
 
-		this.restrictBlockBreakingAreaDimensionsZField = new TextFieldWidget(this.textRenderer, this.width / 2 + 54, 80, 100, 20, Text.empty());
-		this.restrictBlockBreakingAreaDimensionsZField.setMaxLength(128);
-		this.restrictBlockBreakingAreaDimensionsZField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getInfluenceAreaDimensions().getZ() : 0));
-		this.addSelectableChild(this.restrictBlockBreakingAreaDimensionsZField);
+        this.restrictBlockBreakingAreaDimensionsZField = new EditBox(this.font, this.width / 2 + 54, 80, 100, 20, Component.empty());
+        this.restrictBlockBreakingAreaDimensionsZField.setMaxLength(128);
+        this.restrictBlockBreakingAreaDimensionsZField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getInfluenceAreaDimensions().getZ() : 0));
+        this.addWidget(this.restrictBlockBreakingAreaDimensionsZField);
 
-		this.restrictBlockBreakingAreaPositionOffsetXField = new TextFieldWidget(this.textRenderer, this.width / 2 - 154, 115, 100, 20, Text.empty());
-		this.restrictBlockBreakingAreaPositionOffsetXField.setMaxLength(128);
-		this.restrictBlockBreakingAreaPositionOffsetXField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getRestrictBlockBreakingAreaPositionOffset().getX() : 0));
-		this.addSelectableChild(this.restrictBlockBreakingAreaPositionOffsetXField);
+        this.restrictBlockBreakingAreaPositionOffsetXField = new EditBox(this.font, this.width / 2 - 154, 115, 100, 20, Component.empty());
+        this.restrictBlockBreakingAreaPositionOffsetXField.setMaxLength(128);
+        this.restrictBlockBreakingAreaPositionOffsetXField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getRestrictBlockBreakingAreaPositionOffset().getX() : 0));
+        this.addWidget(this.restrictBlockBreakingAreaPositionOffsetXField);
 
-		this.restrictBlockBreakingAreaPositionOffsetYField = new TextFieldWidget(this.textRenderer, this.width / 2 - 50, 115, 100, 20, Text.empty());
-		this.restrictBlockBreakingAreaPositionOffsetYField.setMaxLength(128);
-		this.restrictBlockBreakingAreaPositionOffsetYField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getRestrictBlockBreakingAreaPositionOffset().getY() : 0));
-		this.addSelectableChild(this.restrictBlockBreakingAreaPositionOffsetYField);
+        this.restrictBlockBreakingAreaPositionOffsetYField = new EditBox(this.font, this.width / 2 - 50, 115, 100, 20, Component.empty());
+        this.restrictBlockBreakingAreaPositionOffsetYField.setMaxLength(128);
+        this.restrictBlockBreakingAreaPositionOffsetYField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getRestrictBlockBreakingAreaPositionOffset().getY() : 0));
+        this.addWidget(this.restrictBlockBreakingAreaPositionOffsetYField);
 
-		this.restrictBlockBreakingAreaPositionOffsetZField = new TextFieldWidget(this.textRenderer, this.width / 2 + 54, 115, 100, 20, Text.empty());
-		this.restrictBlockBreakingAreaPositionOffsetZField.setMaxLength(128);
-		this.restrictBlockBreakingAreaPositionOffsetZField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getRestrictBlockBreakingAreaPositionOffset().getZ() : 0));
-		this.addSelectableChild(this.restrictBlockBreakingAreaPositionOffsetZField);
+        this.restrictBlockBreakingAreaPositionOffsetZField = new EditBox(this.font, this.width / 2 + 54, 115, 100, 20, Component.empty());
+        this.restrictBlockBreakingAreaPositionOffsetZField.setMaxLength(128);
+        this.restrictBlockBreakingAreaPositionOffsetZField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getRestrictBlockBreakingAreaPositionOffset().getZ() : 0));
+        this.addWidget(this.restrictBlockBreakingAreaPositionOffsetZField);
 
 //		// --- triggered block page ---
 //
-//		this.triggeredBlockPositionOffsetXField = new TextFieldWidget(this.textRenderer, this.width / 2 - 154, 80, 50, 20, Text.empty());
+//		this.triggeredBlockPositionOffsetXField = new EditBox(this.font, this.width / 2 - 154, 80, 50, 20, Component.empty());
 //		this.triggeredBlockPositionOffsetXField.setMaxLength(128);
-//		this.triggeredBlockPositionOffsetXField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getTriggeredBlock().getLeft().getX() : 0));
-//		this.addSelectableChild(this.triggeredBlockPositionOffsetXField);
+//		this.triggeredBlockPositionOffsetXField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getTriggeredBlock().getLeft().getX() : 0));
+//		this.addWidget(this.triggeredBlockPositionOffsetXField);
 //
-//		this.triggeredBlockPositionOffsetYField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 80, 50, 20, Text.empty());
+//		this.triggeredBlockPositionOffsetYField = new EditBox(this.font, this.width / 2 - 100, 80, 50, 20, Component.empty());
 //		this.triggeredBlockPositionOffsetYField.setMaxLength(128);
-//		this.triggeredBlockPositionOffsetYField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getTriggeredBlock().getLeft().getY() : 0));
-//		this.addSelectableChild(this.triggeredBlockPositionOffsetYField);
+//		this.triggeredBlockPositionOffsetYField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getTriggeredBlock().getLeft().getY() : 0));
+//		this.addWidget(this.triggeredBlockPositionOffsetYField);
 //
-//		this.triggeredBlockPositionOffsetZField = new TextFieldWidget(this.textRenderer, this.width / 2 - 46, 80, 50, 20, Text.empty());
+//		this.triggeredBlockPositionOffsetZField = new EditBox(this.font, this.width / 2 - 46, 80, 50, 20, Component.empty());
 //		this.triggeredBlockPositionOffsetZField.setMaxLength(128);
-//		this.triggeredBlockPositionOffsetZField.setText(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getTriggeredBlock().getLeft().getZ() : 0));
-//		this.addSelectableChild(this.triggeredBlockPositionOffsetZField);
+//		this.triggeredBlockPositionOffsetZField.setValue(Integer.toString(this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getTriggeredBlock().getLeft().getZ() : 0));
+//		this.addWidget(this.triggeredBlockPositionOffsetZField);
 //
 //		this.triggeredBlockResets = this.npcHousingBlockEntity != null ? this.npcHousingBlockEntity.getTriggeredBlock().getRight() : false;
-//		this.toggleTriggeredBlockResetsButton = this.addDrawableChild(CyclingButtonWidget.onOffBuilder(Text.translatable("gui.triggered_block.toggle_triggered_block_resets_button_label.on"), Text.translatable("gui.triggered_block.toggle_triggered_block_resets_button_label.off")).initially(this.triggeredBlockResets).omitKeyText().build(this.width / 2 + 8, 80, 150, 20, Text.empty(), (button, triggeredBlockResets) -> {
+//		this.toggleTriggeredBlockResetsButton = this.addWidget(CycleButton.onOffBuilder(Text.translatable("gui.triggered_block.toggle_triggered_block_resets_button_label.on"), Text.translatable("gui.triggered_block.toggle_triggered_block_resets_button_label.off")).initially(this.triggeredBlockResets).omitKeyText().build(this.width / 2 + 8, 80, 150, 20, Component.empty(), (button, triggeredBlockResets) -> {
 //			this.triggeredBlockResets = triggeredBlockResets;
 //		}));
 //		// --- owner page ---
 //
-//		this.toggleOwnerModeButton = this.addDrawableChild(CyclingButtonWidget.builder(HousingBlockEntity.OwnerMode::asText).values((HousingBlockEntity.OwnerMode[]) HousingBlockEntity.OwnerMode.values()).initially(this.ownerMode).omitKeyText().build(this.width / 2 - 153, 70, 300, 20, Text.empty(), (button, ownerMode) -> {
+//		this.toggleOwnerModeButton = this.addWidget(CycleButton.builder(HousingBlockEntity.OwnerMode::asText).values((HousingBlockEntity.OwnerMode[]) HousingBlockEntity.OwnerMode.values()).initially(this.ownerMode).omitKeyText().build(this.width / 2 - 153, 70, 300, 20, Component.empty(), (button, ownerMode) -> {
 //			this.ownerMode = ownerMode;
 //		}));
 //
-//		this.resetOwnerButton = this.addDrawableChild(ButtonWidget.builder(RESET_OWNER_BUTTON_LABEL_TEXT, button -> this.trySetHouseOwner(false)).dimensions(this.width / 2 - 4 - 150, 94, 300, 20).build());
+//		this.resetOwnerButton = this.addWidget(Button.builder(RESET_OWNER_BUTTON_LABEL_TEXT, button -> this.trySetHouseOwner(false)).bounds(this.width / 2 - 4 - 150, 94, 300, 20).build());
 
-		this.saveCreativeButton = this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.done()).dimensions(this.width / 2 - 4 - 150, 210, 150, 20).build());
-		this.cancelCreativeButton = this.addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.cancel()).dimensions(this.width / 2 + 4, 210, 150, 20).build());
+        this.saveCreativeButton = this.addWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, 210, 150, 20).build());
+        this.cancelCreativeButton = this.addWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onCancel()).bounds(this.width / 2 + 4, 210, 150, 20).build());
 
-		//endregion creative screen
-		this.updateWidgets();
-	}
+        //endregion creative screen
+        this.updateWidgets();
+    }
 
-	private void updateWidgets() {
+    private void updateWidgets() {
 /*
 		//region adventure widgets
 //		this.leaveCurrentHouseButton.visible = false;
@@ -604,10 +603,10 @@ public class NPCHousingScreen extends Screen {
 //				this.closeAdventureScreenButton.visible = true;
 			}
 		}*/
-	}
+    }
 
-	@Override
-	public void resize(MinecraftClient client, int width, int height) {
+    @Override
+    public void resize(int i, int j) {
 //		List<String> list = new ArrayList<>(this.coOwnerList);
 //		List<String> list1 = new ArrayList<>(this.trustedPersonsList);
 //		List<String> list2 = new ArrayList<>(this.guestList);
@@ -628,7 +627,7 @@ public class NPCHousingScreen extends Screen {
 //		String string10 = this.triggeredBlockPositionOffsetYField.getText();
 //		String string11 = this.triggeredBlockPositionOffsetZField.getText();
 //		boolean boolean2 = this.triggeredBlockResets;
-		this.init(client, width, height);
+        this.init(width, height);
 //		this.coOwnerList.clear();
 //		this.trustedPersonsList.clear();
 //		this.guestList.clear();
@@ -639,25 +638,25 @@ public class NPCHousingScreen extends Screen {
 //		this.ownerMode = var;
 //		this.scrollPosition = number;
 //		this.scrollAmount = number1;
-//		this.newCoOwnerField.setText(string);
-//		this.newTrustedPersonField.setText(string1);
-//		this.newGuestField.setText(string2);
-//		this.restrictBlockBreakingAreaDimensionsXField.setText(string3);
-//		this.restrictBlockBreakingAreaDimensionsYField.setText(string4);
-//		this.restrictBlockBreakingAreaDimensionsZField.setText(string5);
-//		this.restrictBlockBreakingAreaPositionOffsetXField.setText(string6);
-//		this.restrictBlockBreakingAreaPositionOffsetYField.setText(string7);
-//		this.restrictBlockBreakingAreaPositionOffsetZField.setText(string8);
-//		this.triggeredBlockPositionOffsetXField.setText(string9);
-//		this.triggeredBlockPositionOffsetYField.setText(string10);
-//		this.triggeredBlockPositionOffsetZField.setText(string11);
+//		this.newCoOwnerField.setValue(string);
+//		this.newTrustedPersonField.setValue(string1);
+//		this.newGuestField.setValue(string2);
+//		this.restrictBlockBreakingAreaDimensionsXField.setValue(string3);
+//		this.restrictBlockBreakingAreaDimensionsYField.setValue(string4);
+//		this.restrictBlockBreakingAreaDimensionsZField.setValue(string5);
+//		this.restrictBlockBreakingAreaPositionOffsetXField.setValue(string6);
+//		this.restrictBlockBreakingAreaPositionOffsetYField.setValue(string7);
+//		this.restrictBlockBreakingAreaPositionOffsetZField.setValue(string8);
+//		this.triggeredBlockPositionOffsetXField.setValue(string9);
+//		this.triggeredBlockPositionOffsetYField.setValue(string10);
+//		this.triggeredBlockPositionOffsetZField.setValue(string11);
 //		this.triggeredBlockResets = boolean2;
 //		this.updateWidgets();
-	}
+    }
 
 
-	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    @Override
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
 //		this.mouseClicked = false;
 //		if (!this.showCreativeTab
 //				&& ((this.showCoOwnerListScreen && this.unlockedNPCs.size() > 5)
@@ -669,11 +668,11 @@ public class NPCHousingScreen extends Screen {
 //				this.mouseClicked = true;
 //			}
 //		}
-		return super.mouseClicked(mouseX, mouseY, button);
-	}
+        return super.mouseClicked(mouseButtonEvent, bl);
+    }
 
-	@Override
-	public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+    @Override
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
 //		if (!this.showCreativeTab
 //				&& this.showCoOwnerListScreen
 //				&& this.unlockedNPCs.size() > 5
@@ -701,11 +700,11 @@ public class NPCHousingScreen extends Screen {
 //			this.scrollAmount = MathHelper.clamp(this.scrollAmount + f, 0.0f, 1.0f);
 //			this.scrollPosition = (int) ((double) (this.scrollAmount * (float) i));
 //		}
-		return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-	}
+        return super.mouseDragged(mouseButtonEvent, d, e);
+    }
 
-	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY/*, double horizontalAmount*/, double verticalAmount) {
+    @Override
+    public boolean mouseScrolled(double d, double e, double f, double g) {
 //		if (!this.showCreativeTab
 //				&& this.showCoOwnerListScreen
 //				&& this.unlockedNPCs.size() > 5
@@ -736,129 +735,124 @@ public class NPCHousingScreen extends Screen {
 //			this.scrollAmount = MathHelper.clamp(this.scrollAmount - f, 0.0f, 1.0f);
 //			this.scrollPosition = (int) ((double) (this.scrollAmount * (float) i));
 //		}
-		return super.mouseScrolled(mouseX, mouseY/*, horizontalAmount*/, verticalAmount);
-	}
+        return super.mouseScrolled(d, e, f, g);
+    }
 
-	@Override
-	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-		if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
-			this.done();
-			return true;
-		}
-		return super.keyPressed(keyCode, scanCode, modifiers);
-	}
+    @Override
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.isConfirmation()) {
+            this.onDone();
+            return true;
+        }
+        return super.keyPressed(keyEvent);
+    }
 
-	@Override
-	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-
-		this.renderBackground(context);
+    @Override
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
 
 //		if (this.showCreativeTab) {
-			if (this.creativeScreenPage == CreativeScreenPage.HOUSE) {
-				context.drawText(this.textRenderer, INFLUENCE_AREA_DIMENSIONS_LABEL_TEXT, this.width / 2 - 153, 70, 0xA0A0A0, false);
-				this.restrictBlockBreakingAreaDimensionsXField.render(context, mouseX, mouseY, delta);
-				this.restrictBlockBreakingAreaDimensionsYField.render(context, mouseX, mouseY, delta);
-				this.restrictBlockBreakingAreaDimensionsZField.render(context, mouseX, mouseY, delta);
-				context.drawText(this.textRenderer, INFLUENCE_AREA_POSITION_OFFET_LABEL_TEXT, this.width / 2 - 153, 105, 0xA0A0A0, false);
-				this.restrictBlockBreakingAreaPositionOffsetXField.render(context, mouseX, mouseY, delta);
-				this.restrictBlockBreakingAreaPositionOffsetYField.render(context, mouseX, mouseY, delta);
-				this.restrictBlockBreakingAreaPositionOffsetZField.render(context, mouseX, mouseY, delta);
-			} else if (this.creativeScreenPage == CreativeScreenPage.RESIDENT) {
-//				context.drawTextWithShadow(this.textRenderer, TRIGGERED_BLOCK_POSITION_OFFSET_LABEL_TEXT, this.width / 2 - 153, 70, 0xA0A0A0);
-//				this.triggeredBlockPositionOffsetXField.render(context, mouseX, mouseY, delta);
-//				this.triggeredBlockPositionOffsetYField.render(context, mouseX, mouseY, delta);
-//				this.triggeredBlockPositionOffsetZField.render(context, mouseX, mouseY, delta);
-			}
+        if (this.creativeScreenPage == CreativeScreenPage.HOUSE) {
+            guiGraphics.drawString(this.font, INFLUENCE_AREA_DIMENSIONS_LABEL_TEXT, this.width / 2 - 153, 70, 0xA0A0A0, false);
+            this.restrictBlockBreakingAreaDimensionsXField.render(guiGraphics, i, j, f);
+            this.restrictBlockBreakingAreaDimensionsYField.render(guiGraphics, i, j, f);
+            this.restrictBlockBreakingAreaDimensionsZField.render(guiGraphics, i, j, f);
+            guiGraphics.drawString(this.font, INFLUENCE_AREA_POSITION_OFFET_LABEL_TEXT, this.width / 2 - 153, 105, 0xA0A0A0, false);
+            this.restrictBlockBreakingAreaPositionOffsetXField.render(guiGraphics, i, j, f);
+            this.restrictBlockBreakingAreaPositionOffsetYField.render(guiGraphics, i, j, f);
+            this.restrictBlockBreakingAreaPositionOffsetZField.render(guiGraphics, i, j, f);
+        } else if (this.creativeScreenPage == CreativeScreenPage.RESIDENT) {
+//				guiGraphics.drawStringWithShadow(this.font, TRIGGERED_BLOCK_POSITION_OFFSET_LABEL_TEXT, this.width / 2 - 153, 70, 0xA0A0A0);
+//				this.triggeredBlockPositionOffsetXField.render(guiGraphics, i, j, f);
+//				this.triggeredBlockPositionOffsetYField.render(guiGraphics, i, j, f);
+//				this.triggeredBlockPositionOffsetZField.render(guiGraphics, i, j, f);
+        }
 //		} else {
 //			if (this.showResetHouseScreen) {
 //			} else if (this.showCoOwnerListScreen) {
-//				context.drawText(this.textRenderer, TITLE_CO_OWNER_LIST_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
-//				context.drawText(this.textRenderer, TITLE_CO_OWNER_LIST_DESCRIPTION_LABEL_TEXT, this.x + 8, this.y + 20, 0x404040, false);
+//				guiGraphics.drawString(this.font, TITLE_CO_OWNER_LIST_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
+//				guiGraphics.drawString(this.font, TITLE_CO_OWNER_LIST_DESCRIPTION_LABEL_TEXT, this.x + 8, this.y + 20, 0x404040, false);
 //				for (int i = this.scrollPosition; i < Math.min(this.scrollPosition + 5, this.unlockedNPCs.size()); i++) {
 //					String text = this.unlockedNPCs.get(i);
-//					context.drawText(this.textRenderer, text, this.x + 19, this.y + 39 + ((i - this.scrollPosition) * 24), 0x404040, false);
+//					guiGraphics.drawString(this.font, text, this.x + 19, this.y + 39 + ((i - this.scrollPosition) * 24), 0x404040, false);
 //				}
 //				if (this.unlockedNPCs.size() > 5) {
 ////                    context.drawGuiTexture(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 8, 116);
-//					context.drawTexture(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 0, 0, 8, 116);
+//					guiGraphics.drawStringure(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 0, 0, 8, 116);
 //					int k = (int) (107.0f * this.scrollAmount);
 ////                    context.drawGuiTexture(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 6, 7);
-//					context.drawTexture(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 0, 0, 6, 7);
+//					guiGraphics.drawStringure(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 0, 0, 6, 7);
 //				}
-//				this.newCoOwnerField.render(context, mouseX, mouseY, delta);
+//				this.newCoOwnerField.render(guiGraphics, i, j, f);
 //			} else if (this.showTrustedListScreen) {
-//				context.drawText(this.textRenderer, TITLE_TRUSTED_LIST_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
-//				context.drawText(this.textRenderer, TITLE_TRUSTED_LIST_DESCRIPTION_LABEL_TEXT, this.x + 8, this.y + 20, 0x404040, false);
+//				guiGraphics.drawString(this.font, TITLE_TRUSTED_LIST_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
+//				guiGraphics.drawString(this.font, TITLE_TRUSTED_LIST_DESCRIPTION_LABEL_TEXT, this.x + 8, this.y + 20, 0x404040, false);
 //				for (int i = this.scrollPosition; i < Math.min(this.scrollPosition + 5, this.trustedPersonsList.size()); i++) {
 //					String text = this.trustedPersonsList.get(i);
-//					context.drawText(this.textRenderer, text, this.x + 19, this.y + 39 + ((i - this.scrollPosition) * 24), 0x404040, false);
+//					guiGraphics.drawString(this.font, text, this.x + 19, this.y + 39 + ((i - this.scrollPosition) * 24), 0x404040, false);
 //				}
 //				if (this.trustedPersonsList.size() > 5) {
 ////                    context.drawGuiTexture(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 8, 116);
-//					context.drawTexture(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 0, 0, 8, 116);
+//					guiGraphics.drawStringure(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 0, 0, 8, 116);
 //					int k = (int) (107.0f * this.scrollAmount);
 ////                    context.drawGuiTexture(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 6, 7);
-//					context.drawTexture(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 0, 0, 6, 7);
+//					guiGraphics.drawStringure(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 0, 0, 6, 7);
 //				}
-//				this.newTrustedPersonField.render(context, mouseX, mouseY, delta);
+//				this.newTrustedPersonField.render(guiGraphics, i, j, f);
 //			} else if (this.showGuestListScreen) {
-//				context.drawText(this.textRenderer, TITLE_GUEST_LIST_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
-//				context.drawText(this.textRenderer, TITLE_GUEST_LIST_DESCRIPTION_LABEL_TEXT, this.x + 8, this.y + 20, 0x404040, false);
+//				guiGraphics.drawString(this.font, TITLE_GUEST_LIST_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
+//				guiGraphics.drawString(this.font, TITLE_GUEST_LIST_DESCRIPTION_LABEL_TEXT, this.x + 8, this.y + 20, 0x404040, false);
 //				for (int i = this.scrollPosition; i < Math.min(this.scrollPosition + 5, this.guestList.size()); i++) {
 //					String text = this.guestList.get(i);
-//					context.drawText(this.textRenderer, text, this.x + 19, this.y + 39 + ((i - this.scrollPosition) * 24), 0x404040, false);
+//					guiGraphics.drawString(this.font, text, this.x + 19, this.y + 39 + ((i - this.scrollPosition) * 24), 0x404040, false);
 //				}
 //				if (this.guestList.size() > 5) {
 ////                    context.drawGuiTexture(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 8, 116);
-//					context.drawTexture(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 0, 0, 8, 116);
+//					guiGraphics.drawStringure(PLAYER_LISTS_SCROLLER_BACKGROUND_TEXTURE, this.x + 7, this.y + 33, 0, 0, 8, 116);
 //					int k = (int) (107.0f * this.scrollAmount);
 ////                    context.drawGuiTexture(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 6, 7);
-//					context.drawTexture(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 0, 0, 6, 7);
+//					guiGraphics.drawStringure(SCROLLER_TEXTURE, this.x + 8, this.y + 33 + 1 + k, 0, 0, 6, 7);
 //				}
-//				this.newGuestField.render(context, mouseX, mouseY, delta);
+//				this.newGuestField.render(guiGraphics, i, j, f);
 //			} else {
 //				if (this.currentPermissionLevel == 0) {
-//					context.drawText(this.textRenderer, TITLE_OWNER_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
+//					guiGraphics.drawString(this.font, TITLE_OWNER_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
 //				} else if (this.currentPermissionLevel == 1) {
-//					context.drawText(this.textRenderer, TITLE_CO_OWNER_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
+//					guiGraphics.drawString(this.font, TITLE_CO_OWNER_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
 //				} else if (this.currentPermissionLevel == 2) {
-//					context.drawText(this.textRenderer, TITLE_TRUSTED_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
+//					guiGraphics.drawString(this.font, TITLE_TRUSTED_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
 //				} else if (this.currentPermissionLevel == 3) {
-//					context.drawText(this.textRenderer, TITLE_GUEST_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
+//					guiGraphics.drawString(this.font, TITLE_GUEST_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
 //				} else if (this.currentPermissionLevel == 4) {
-//					context.drawText(this.textRenderer, TITLE_STRANGER_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
+//					guiGraphics.drawString(this.font, TITLE_STRANGER_LABEL_TEXT, this.x + 8, this.y + 7, 0x404040, false);
 //				}
 //			}
 //		}
 
-		super.render(context, mouseX, mouseY, delta);
-	}
+        super.render(guiGraphics, i, j, f);
+    }
 
 
-	@Override
-	public boolean shouldPause() {
-		return false;
-	}
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
 
-	@Override
-	public void renderBackground(DrawContext context/*, int mouseX, int mouseY, float delta*/) {
-		super.renderBackground(context/*, mouseX, mouseY, delta*/);
-		this.drawBackground(context/*, delta, mouseX, mouseY*/);
-	}
+    @Override
+    public boolean isInGameUi() {
+        return true;
+    }
 
-	public void drawBackground(DrawContext context/*, float delta, int mouseX, int mouseY*/) {
-//		if (!this.showCreativeTab) {
-			int i = this.x;
-			int j = this.y;
-//			if (this.currentPermissionLevel == 0) {
-//				context.drawTexture(BACKGROUND_218_215_TEXTURE, i, j, 0, 0, this.backgroundWidth, this.backgroundHeight, this.backgroundWidth, this.backgroundHeight);
-//			} else if (this.currentPermissionLevel == 1 || this.ownerMode == HousingBlockEntity.OwnerMode.INTERACTION) {
-//				context.drawTexture(BACKGROUND_218_95_TEXTURE, i, j, 0, 0, this.backgroundWidth, this.backgroundHeight, this.backgroundWidth, this.backgroundHeight);
-//			} else {
-				context.drawTexture(BACKGROUND_176_166_TEXTURE, i, j, 0, 0, this.backgroundWidth, this.backgroundHeight, this.backgroundWidth, this.backgroundHeight);
-//			}
-//		}
-	}
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.renderBackground(guiGraphics, i, j, f);
+        this.drawBackground(guiGraphics);
+    }
+
+    public void drawBackground(GuiGraphics guiGraphics) {
+        int i = this.x;
+        int j = this.y;
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_176_166_TEXTURE, i, j, 0, 0, this.backgroundWidth, this.backgroundHeight, this.backgroundWidth, this.backgroundHeight);
+    }
 
 //	private boolean updateHousingBlockCreative() {
 //		BlockPos housingBlockPos = new BlockPos(0, 0, 0);
@@ -889,7 +883,7 @@ public class NPCHousingScreen extends Screen {
 //		return true;
 //	}
 
-	private void updateNPCHousingBlock() {
+    private void updateNPCHousingBlock() {
 //		if (this.npcHousingBlockEntity != null) {
 //			ClientPlayNetworking.send(new UpdateHousingBlockAdventurePacket(
 //					this.npcHousingBlockEntity.getPos(),
@@ -898,9 +892,9 @@ public class NPCHousingScreen extends Screen {
 //					this.guestList
 //			));
 //		}
-	}
+    }
 
-//	private void toggleAdventureBuildingEffect() {
+    //	private void toggleAdventureBuildingEffect() {
 //		ClientPlayNetworking.send(new AddStatusEffectPacket(
 //				Registries.STATUS_EFFECT.getId(StatusEffectsRegistry.BUILDING_MODE),
 //				-1,
@@ -932,27 +926,27 @@ public class NPCHousingScreen extends Screen {
 //		this.close();
 //	}
 //
-	public static enum CreativeScreenPage implements StringIdentifiable {
-		HOUSE("house"),
-		RESIDENT("resident");
+    public static enum CreativeScreenPage implements StringRepresentable {
+        HOUSE("house"),
+        RESIDENT("resident");
 
-		private final String name;
+        private final String name;
 
-		private CreativeScreenPage(String name) {
-			this.name = name;
-		}
+        private CreativeScreenPage(String name) {
+            this.name = name;
+        }
 
-		@Override
-		public String asString() {
-			return this.name;
-		}
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
 
-		public static Optional<CreativeScreenPage> byName(String name) {
-			return Arrays.stream(CreativeScreenPage.values()).filter(creativeScreenPage -> creativeScreenPage.asString().equals(name)).findFirst();
-		}
+        public static Optional<CreativeScreenPage> byName(String name) {
+            return Arrays.stream(CreativeScreenPage.values()).filter(creativeScreenPage -> creativeScreenPage.getSerializedName().equals(name)).findFirst();
+        }
 
-		public Text asText() {
-			return Text.translatable("gui.housing_screen.creativeScreenPage." + this.name);
-		}
-	}
+        public Component getTranslatedName() {
+            return Component.translatable("gui.housing_screen.creativeScreenPage." + this.name);
+        }
+    }
 }
