@@ -23,4 +23,9 @@ public class NPCHousing implements ModInitializer {
 	public static Identifier identifier(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
+
+	public static void info(String message) {
+		LOGGER.info("[" + MOD_ID + "] [info]: " + message);
+	}
+
 }

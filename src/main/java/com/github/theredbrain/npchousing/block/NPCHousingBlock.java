@@ -1,13 +1,15 @@
 package com.github.theredbrain.npchousing.block;
 
+import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
+import com.github.theredbrain.npchousing.world.level.saveddata.npchouses.ValidNPCHousePositionsSavedData;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,6 +18,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class NPCHousingBlock extends /*Rotated*/BaseEntityBlock {
     public static final MapCodec<NPCHousingBlock> CODEC = simpleCodec(NPCHousingBlock::new);
@@ -59,17 +64,25 @@ public class NPCHousingBlock extends /*Rotated*/BaseEntityBlock {
 //	}
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        // TODO remove entry from housingMap
+    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        // add entry to housingMap
+        if (!blockState2.is(blockState.getBlock())) {
+            if (level instanceof ServerLevel serverLevel && isNpcHouseValid(blockState, level, blockPos)) {
+                ValidNPCHousePositionsSavedData validNPCHousePositionsSavedData = ValidNPCHousePositionsSavedData.getValidNpcHousePositions(serverLevel);
 
-        return super.getStateForPlacement(blockPlaceContext);
+                List<BlockPos> newList = new ArrayList<>(validNPCHousePositionsSavedData.getValidNpcHousePositions());
+                if (!newList.contains(blockPos)) {
+                    newList.add(blockPos);
+                    validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
+                }
+            }
+        }
+        super.onPlace(blockState, level, blockPos, blockState2, bl);
     }
 
-    @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        // TODO add entry to housingMap
-
-        super.onPlace(blockState, level, blockPos, blockState2, bl);
+    public static boolean isNpcHouseValid(BlockState blockState, Level level, BlockPos blockPos) {
+        // TODO
+        return true;
     }
 
     private static String getWorldOwnerUUIDString(Level level) {

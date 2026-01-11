@@ -1,12 +1,14 @@
 package com.github.theredbrain.npchousing.block.entity;
 
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
+import com.github.theredbrain.npchousing.world.level.saveddata.npchouses.ValidNPCHousePositionsSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
@@ -17,7 +19,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 public class NPCHousingBlockEntity extends BlockEntity implements BoundingBoxRenderable/*RotatedBlockEntity*/ {
@@ -118,6 +122,24 @@ public class NPCHousingBlockEntity extends BlockEntity implements BoundingBoxRen
 //				}
 //				ComponentsRegistry.CURRENT_HOUSING_BLOCK_POS.get(playerEntity).setValue(pos);
 //			}
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
+        // remove entry from housingMap
+        if (this.level instanceof ServerLevel serverLevel) {
+            ValidNPCHousePositionsSavedData validNPCHousePositionsSavedData = ValidNPCHousePositionsSavedData.getValidNpcHousePositions(serverLevel);
+
+            List<BlockPos> newList = new ArrayList<>();
+            for (BlockPos blockPos1 : validNPCHousePositionsSavedData.getValidNpcHousePositions()) {
+                if (blockPos.equals(blockPos1)) {
+                    newList.add(blockPos);
+                }
+            }
+
+            validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
+
         }
     }
 
