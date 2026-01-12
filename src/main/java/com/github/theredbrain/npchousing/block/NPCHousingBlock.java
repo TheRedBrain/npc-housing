@@ -1,9 +1,8 @@
 package com.github.theredbrain.npchousing.block;
 
-import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
-import com.github.theredbrain.npchousing.world.level.saveddata.npchouses.ValidNPCHousePositionsSavedData;
+import com.github.theredbrain.npchousing.world.level.saveddata.ValidNPCHousePositionsSavedData;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

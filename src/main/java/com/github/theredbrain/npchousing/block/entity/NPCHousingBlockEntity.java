@@ -1,7 +1,7 @@
 package com.github.theredbrain.npchousing.block.entity;
 
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
-import com.github.theredbrain.npchousing.world.level.saveddata.npchouses.ValidNPCHousePositionsSavedData;
+import com.github.theredbrain.npchousing.world.level.saveddata.ValidNPCHousePositionsSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;

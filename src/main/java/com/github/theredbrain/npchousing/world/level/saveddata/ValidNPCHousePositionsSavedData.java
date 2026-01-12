@@ -1,4 +1,4 @@
-package com.github.theredbrain.npchousing.world.level.saveddata.npchouses;
+package com.github.theredbrain.npchousing.world.level.saveddata;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
