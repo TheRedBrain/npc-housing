@@ -1,6 +1,7 @@
 package com.github.theredbrain.npchousing;
 
 import com.github.theredbrain.npchousing.registry.BlockRegistry;
+import com.github.theredbrain.npchousing.registry.CustomDynamicRegistries;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
 import net.fabricmc.api.ModInitializer;
 
@@ -17,6 +18,7 @@ public class NPCHousing implements ModInitializer {
 		LOGGER.info("Housing your NPCs since 2026!");
 
 		BlockRegistry.init();
+		CustomDynamicRegistries.init();
 		EntityRegistry.init();
 	}
 
