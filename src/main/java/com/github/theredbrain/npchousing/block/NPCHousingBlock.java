@@ -1,6 +1,8 @@
 package com.github.theredbrain.npchousing.block;
 
+import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
+import com.github.theredbrain.npchousing.logic.npc_houses.NPCHousesHelper;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
 import com.github.theredbrain.npchousing.world.level.saveddata.ValidNPCHousePositionsSavedData;
 import com.mojang.serialization.MapCodec;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,14 +69,18 @@ public class NPCHousingBlock extends /*Rotated*/BaseEntityBlock {
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         // add entry to housingMap
         if (!blockState2.is(blockState.getBlock())) {
-            if (level instanceof ServerLevel serverLevel && isNpcHouseValid(blockState, level, blockPos)) {
+            if (level instanceof ServerLevel serverLevel) {
+                Pair<BlockPos, String> pair = NPCHousesHelper.getValidHomePosition(serverLevel, blockPos);
                 ValidNPCHousePositionsSavedData validNPCHousePositionsSavedData = ValidNPCHousePositionsSavedData.getValidNpcHousePositions(serverLevel);
 
                 List<BlockPos> newList = new ArrayList<>(validNPCHousePositionsSavedData.getValidNpcHousePositions());
-                if (!newList.contains(blockPos)) {
+
+                if (!newList.contains(blockPos) && pair.getLeft() != BlockPos.ZERO) {
+
                     newList.add(blockPos);
                     validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
                 }
+                NPCHousing.info(pair.getRight());
             }
         }
         super.onPlace(blockState, level, blockPos, blockState2, bl);
