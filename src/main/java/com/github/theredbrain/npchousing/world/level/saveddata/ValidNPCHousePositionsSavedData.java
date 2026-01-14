@@ -32,7 +32,6 @@ public class ValidNPCHousePositionsSavedData extends SavedData {
     }
 
     ValidNPCHousePositionsSavedData(List<BlockPos> validNpcHousePositions) {
-//        this.validNpcHousePositions.clear();
         this.valid_npc_house_positions.addAll(validNpcHousePositions);
     }
 
