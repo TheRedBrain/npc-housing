@@ -1,21 +1,11 @@
 package com.github.theredbrain.npchousing.world.level.saveddata;
 
+import com.github.theredbrain.npchousing.logic.npcstates.NPCState;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class NPCStatesSavedData extends SavedData {
 
@@ -50,7 +40,7 @@ public class NPCStatesSavedData extends SavedData {
         this.setDirty();
     }
 
-    public static NPCStatesSavedData getNPCStates(ServerLevel level) {
+    public static NPCStatesSavedData getNPCStatesSavedData(ServerLevel level) {
 
         if (level == null) {
             return new NPCStatesSavedData(); // Return a new instance if the level is null.
@@ -61,33 +51,6 @@ public class NPCStatesSavedData extends SavedData {
         // Subsequent calls to 'computeIfAbsent' returns the saved 'SavedBlockData' NBT on disk to the Codec in our type,
         // using the Codec to decode the NBT into our saved data.
         return level.getDataStorage().computeIfAbsent(TYPE);
-    }
-
-    public record NPCState(
-            boolean unlocked,
-            boolean spawned,
-            BlockPos housingBlockPos,
-            int despawnCounter
-    ) {
-
-        public static final Codec<NPCState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.BOOL.optionalFieldOf("unlocked", true).forGetter(x -> x.unlocked),
-                Codec.BOOL.optionalFieldOf("spawned", true).forGetter(x -> x.spawned),
-                BlockPos.CODEC.optionalFieldOf("housingBlockPos", new BlockPos(0, -100, 0)).forGetter(x -> x.housingBlockPos),
-                Codec.INT.optionalFieldOf("despawnCounter", 0).forGetter(x -> x.despawnCounter)
-        ).apply(instance, NPCState::new));
-
-        public NPCState(
-                boolean unlocked,
-                boolean spawned,
-                BlockPos housingBlockPos,
-                int despawnCounter
-        ) {
-            this.unlocked = unlocked;
-            this.spawned = spawned;
-            this.housingBlockPos = housingBlockPos != null ? housingBlockPos : new BlockPos(0, -100, 0);
-            this.despawnCounter = despawnCounter;
-        }
     }
 
 }
