@@ -1,37 +1,37 @@
 {
-	"schemaVersion": 1,
-	"id": "npchousing",
-	"version": "${version}",
-	"name": "NPC Housing",
-	"description": "Adds Terraria-like NPCs.",
-	"authors": [
-		"TheRedBrain"
-	],
-	"contact": {
-		"sources": "https://github.com/TheRedBrain/npc-housing"
-	},
-	"license": "MIT",
-	"icon": "assets/npchousing/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"com.github.theredbrain.npchousing.NPCHousing"
-		],
-		"client": [
-			"com.github.theredbrain.npchousing.NPCHousingClient"
-		]
-	},
-	"mixins": [
-		"npchousing.mixins.json",
-		{
-			"config": "npchousing.client.mixins.json",
-			"environment": "client"
-		}
-	],
-	"depends": {
-		"fabricloader": ">=${loader_version}",
-		"minecraft": "${minecraft_version}",
-		"fabric-api": "*",
-		"slotcustomizationapi": ">=${slot_customization_api_version}"
-	}
+  "schemaVersion": 1,
+  "id": "npchousing",
+  "version": "${version}",
+  "name": "NPC Housing",
+  "description": "Adds Terraria-like NPCs.",
+  "authors": [
+    "TheRedBrain"
+  ],
+  "contact": {
+    "sources": "https://github.com/TheRedBrain/npc-housing"
+  },
+  "license": "MIT",
+  "icon": "assets/npchousing/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.github.theredbrain.npchousing.NPCHousing"
+    ],
+    "client": [
+      "com.github.theredbrain.npchousing.NPCHousingClient"
+    ]
+  },
+  "mixins": [
+    "npchousing.mixins.json",
+    {
+      "config": "npchousing.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "fabric-api": "*",
+    "slotcustomizationapi": ">=${slot_customization_api_version}"
+  }
 }

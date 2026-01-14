@@ -9,10 +9,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class EntityRegistry {
 
-	public static final BlockEntityType<NPCHousingBlockEntity> NPC_HOUSING_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
-			NPCHousing.identifier("npc_housing_block"),
-			FabricBlockEntityTypeBuilder.create(NPCHousingBlockEntity::new, BlockRegistry.NPC_HOUSE_BLOCK).build());
+    public static final BlockEntityType<NPCHousingBlockEntity> NPC_HOUSING_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            NPCHousing.identifier("npc_housing_block"),
+            FabricBlockEntityTypeBuilder.create(NPCHousingBlockEntity::new, BlockRegistry.NPC_HOUSE_BLOCK).build());
 
-	public static void init() {
-	}
+    public static void init() {
+    }
 }

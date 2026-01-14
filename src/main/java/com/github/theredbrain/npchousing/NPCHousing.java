@@ -10,25 +10,25 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class NPCHousing implements ModInitializer {
-	public static final String MOD_ID = "npchousing";
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final String MOD_ID = "npchousing";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	@Override
-	public void onInitialize() {
-		LOGGER.info("Housing your NPCs since 2026!");
+    @Override
+    public void onInitialize() {
+        LOGGER.info("Housing your NPCs since 2026!");
 
-		BlockRegistry.init();
-		CustomDynamicRegistries.init();
-		EntityRegistry.init();
-		EnvironmentAttributesRegistry.init();
-	}
+        BlockRegistry.init();
+        CustomDynamicRegistries.init();
+        EntityRegistry.init();
+        EnvironmentAttributesRegistry.init();
+    }
 
-	public static Identifier identifier(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
-	}
+    public static Identifier identifier(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
 
-	public static void info(String message) {
-		LOGGER.info("[" + MOD_ID + "] [info]: " + message);
-	}
+    public static void info(String message) {
+        LOGGER.info("[" + MOD_ID + "] [info]: " + message);
+    }
 
 }

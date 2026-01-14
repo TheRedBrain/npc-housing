@@ -19,27 +19,27 @@ import java.util.List;
 
 public class BlockRegistry {
 
-	public static ResourceKey<Block> NPC_HOUSE_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, NPCHousing.identifier("npc_house"));
-	public static ResourceKey<Item> NPC_HOUSE_ITEM_KEY = ResourceKey.create(Registries.ITEM, NPCHousing.identifier("npc_house"));
-	public static final Block NPC_HOUSE_BLOCK = registerBlock(
-			NPC_HOUSE_BLOCK_KEY,
-			NPC_HOUSE_ITEM_KEY,
-			new NPCHousingBlock(
-					BlockBehaviour.Properties.of()
-							.setId(NPC_HOUSE_BLOCK_KEY)
-							.mapColor(MapColor.METAL)
-							.requiresCorrectToolForDrops()
-							.strength(-1.0f, 3600000.0f)
-			), List.of(CreativeModeTabs.FUNCTIONAL_BLOCKS));
+    public static ResourceKey<Block> NPC_HOUSE_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, NPCHousing.identifier("npc_house"));
+    public static ResourceKey<Item> NPC_HOUSE_ITEM_KEY = ResourceKey.create(Registries.ITEM, NPCHousing.identifier("npc_house"));
+    public static final Block NPC_HOUSE_BLOCK = registerBlock(
+            NPC_HOUSE_BLOCK_KEY,
+            NPC_HOUSE_ITEM_KEY,
+            new NPCHousingBlock(
+                    BlockBehaviour.Properties.of()
+                            .setId(NPC_HOUSE_BLOCK_KEY)
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(-1.0f, 3600000.0f)
+            ), List.of(CreativeModeTabs.FUNCTIONAL_BLOCKS));
 
-	private static Block registerBlock(ResourceKey<Block> block_key, ResourceKey<Item> item_key, Block block, List<ResourceKey<CreativeModeTab>> creativeModeTabList) {
-		for (ResourceKey<CreativeModeTab> creativeModeTab : creativeModeTabList) {
-			ItemGroupEvents.modifyEntriesEvent(creativeModeTab).register(content -> content.accept(block));
-		}
-		Registry.register(BuiltInRegistries.ITEM, item_key, new BlockItem(block, new Item.Properties().setId(item_key)));
-		return Registry.register(BuiltInRegistries.BLOCK, block_key, block);
-	}
+    private static Block registerBlock(ResourceKey<Block> block_key, ResourceKey<Item> item_key, Block block, List<ResourceKey<CreativeModeTab>> creativeModeTabList) {
+        for (ResourceKey<CreativeModeTab> creativeModeTab : creativeModeTabList) {
+            ItemGroupEvents.modifyEntriesEvent(creativeModeTab).register(content -> content.accept(block));
+        }
+        Registry.register(BuiltInRegistries.ITEM, item_key, new BlockItem(block, new Item.Properties().setId(item_key)));
+        return Registry.register(BuiltInRegistries.BLOCK, block_key, block);
+    }
 
-	public static void init() {
-	}
+    public static void init() {
+    }
 }
