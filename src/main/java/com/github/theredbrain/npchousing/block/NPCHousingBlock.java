@@ -1,34 +1,39 @@
 package com.github.theredbrain.npchousing.block;
 
-import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
 import com.github.theredbrain.npchousing.logic.npc_houses.NPCHousesHelper;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
 import com.github.theredbrain.npchousing.world.level.saveddata.ValidNPCHousePositionsSavedData;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class NPCHousingBlock extends /*Rotated*/BaseEntityBlock {
+public class NPCHousingBlock extends BaseEntityBlock {
     public static final MapCodec<NPCHousingBlock> CODEC = simpleCodec(NPCHousingBlock::new);
+    public static final BooleanProperty HAS_VALID_HOUSE = BooleanProperty.create("has_valid_house");
 
     public NPCHousingBlock(BlockBehaviour.Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(HAS_VALID_HOUSE, false));
     }
 
     @Override
@@ -37,70 +42,72 @@ public class NPCHousingBlock extends /*Rotated*/BaseEntityBlock {
     }
 
     @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(HAS_VALID_HOUSE);
+    }
+
+    @Override
     public @org.jspecify.annotations.Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new NPCHousingBlockEntity(blockPos, blockState);
     }
 
     public <T extends BlockEntity> @org.jspecify.annotations.Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return createTickerHelper(blockEntityType, EntityRegistry.NPC_HOUSING_BLOCK_ENTITY, NPCHousingBlockEntity::tick);
+        return blockState.getValue(HAS_VALID_HOUSE) ? createTickerHelper(blockEntityType, EntityRegistry.NPC_HOUSING_BLOCK_ENTITY, NPCHousingBlockEntity::tick) : null;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!level.isClientSide()) {
-            player.openMenu(blockState.getMenuProvider(level, blockPos));
-            player.awardStat(Stats.INTERACT_WITH_ANVIL);
+        if (level instanceof ServerLevel serverLevel) {
+            updateHousingBlockStatus(blockState, serverLevel, blockPos, player);
         }
-//		if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
-//			((DuckPlayerEntityMixin) player).npchousing$openNPCHousingBlockScreen(npcHousingBlockEntity);
-//			return ActionResult.success(world.isClient);
-//		}
 
         return InteractionResult.SUCCESS;
     }
 
-//	@org.jspecify.annotations.Nullable
-//	@Override
-//	protected MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-//		return new SimpleMenuProvider((i, inventory, player) -> new ModularEquipmentForgeMenu(i, inventory, ContainerLevelAccess.create(level, blockPos)), CONTAINER_TITLE);
-//	}
-
     @Override
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        // add entry to housingMap
         if (!blockState2.is(blockState.getBlock())) {
             if (level instanceof ServerLevel serverLevel) {
-                Pair<BlockPos, String> pair = NPCHousesHelper.getValidHomePosition(serverLevel, blockPos);
-                ValidNPCHousePositionsSavedData validNPCHousePositionsSavedData = ValidNPCHousePositionsSavedData.getValidNpcHousePositions(serverLevel);
-
-                List<BlockPos> newList = new ArrayList<>(validNPCHousePositionsSavedData.getValidNpcHousePositions());
-
-                if (!newList.contains(blockPos) && pair.getLeft() != BlockPos.ZERO) {
-
-                    newList.add(blockPos);
-                    validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
-                }
-                NPCHousing.info(pair.getRight());
+                updateHousingBlockStatus(blockState, serverLevel, blockPos, null);
             }
         }
         super.onPlace(blockState, level, blockPos, blockState2, bl);
     }
 
-    public static boolean isNpcHouseValid(BlockState blockState, Level level, BlockPos blockPos) {
-        // TODO
-        return true;
-    }
+    public static void updateHousingBlockStatus(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable Player player) {
+        BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
 
-    private static String getWorldOwnerUUIDString(Level level) {
-        if (level != null) {
-            String worldRegistryKey = level.dimension().registryKey().identifier().getPath();
-            String[] parts = worldRegistryKey.split("_");
-            String uuidString = parts[0];
-//			if (UUIDUtilities.isStringValidUUID(uuidString)) {
-//				return uuidString;
-//			}
+        Pair<BlockPos, String> pair = NPCHousesHelper.getValidHomePosition(serverLevel, blockPos);
+        ValidNPCHousePositionsSavedData validNPCHousePositionsSavedData = ValidNPCHousePositionsSavedData.getValidNpcHousePositions(serverLevel);
+
+        List<BlockPos> newList = new ArrayList<>(validNPCHousePositionsSavedData.getValidNpcHousePositions());
+
+        boolean listContainsPosition = newList.contains(blockPos);
+
+        if (pair.getLeft() != BlockPos.ZERO) {
+
+            if (!listContainsPosition) {
+                newList.add(blockPos);
+                validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
+            }
+
+            serverLevel.setBlock(blockPos, blockState.trySetValue(HAS_VALID_HOUSE, true), 2);
+        } else {
+
+            if (listContainsPosition) {
+                newList.remove(blockPos);
+                validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
+            }
+
+            serverLevel.setBlock(blockPos, blockState.trySetValue(HAS_VALID_HOUSE, false), 2);
         }
-        return "";
-    }
 
+        if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
+            npcHousingBlockEntity.setNpcHomePosition(pair.getLeft());
+        }
+
+        if (player != null) {
+            player.displayClientMessage(Component.translatable(pair.getRight()), true);
+        }
+    }
 }
