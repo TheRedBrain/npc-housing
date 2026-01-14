@@ -1,0 +1,31 @@
+{
+  "period_ticks": 24000,
+  "tracks": {
+    "npchousing:gameplay/npcs_teleport_to_houses": {
+      "keyframes": [
+        {
+          "ticks": 12600,
+          "value": true
+        },
+        {
+          "ticks": 23401,
+          "value": false
+        }
+      ],
+      "modifier": "or"
+    },
+    "npchousing:gameplay/npcs_wander_to_houses": {
+      "keyframes": [
+        {
+          "ticks": 12542,
+          "value": true
+        },
+        {
+          "ticks": 23460,
+          "value": false
+        }
+      ],
+      "modifier": "or"
+    }
+  }
+}

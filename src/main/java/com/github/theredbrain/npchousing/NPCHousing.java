@@ -3,8 +3,8 @@ package com.github.theredbrain.npchousing;
 import com.github.theredbrain.npchousing.registry.BlockRegistry;
 import com.github.theredbrain.npchousing.registry.CustomDynamicRegistries;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
+import com.github.theredbrain.npchousing.registry.EnvironmentAttributesRegistry;
 import net.fabricmc.api.ModInitializer;
-
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +20,7 @@ public class NPCHousing implements ModInitializer {
 		BlockRegistry.init();
 		CustomDynamicRegistries.init();
 		EntityRegistry.init();
+		EnvironmentAttributesRegistry.init();
 	}
 
 	public static Identifier identifier(String path) {
