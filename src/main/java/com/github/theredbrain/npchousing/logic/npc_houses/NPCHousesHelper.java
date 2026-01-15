@@ -2,11 +2,16 @@ package com.github.theredbrain.npchousing.logic.npc_houses;
 
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
 import com.github.theredbrain.npchousing.registry.BlockRegistry;
-import com.github.theredbrain.npchousing.registry.Tags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.tuple.Pair;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public class NPCHousesHelper {
 
@@ -17,6 +22,15 @@ public class NPCHousesHelper {
      */
     public static Pair<BlockPos, String> getValidHomePosition(ServerLevel level, BlockPos blockPos) {
         if (level.getBlockEntity(blockPos) instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
+
+            NPCHousingBlockEntity.NPCHousingBlockData npcHousingBlockData = npcHousingBlockEntity.getNpcHousingBlockData();
+            TagKey<Block> wall_blocks = npcHousingBlockData.wall_blocks();
+            TagKey<Block> floor_blocks = npcHousingBlockData.floor_blocks();
+            TagKey<Block> ceiling_blocks = npcHousingBlockData.ceiling_blocks();
+            Optional<TagKey<Block>> light_blocks = npcHousingBlockData.light_blocks();
+            Optional<TagKey<Block>> table_blocks = npcHousingBlockData.table_blocks();
+            Optional<TagKey<Block>> chair_blocks = npcHousingBlockData.chair_blocks();
+            Optional<TagKey<Block>> home_position_marker_blocks = npcHousingBlockData.home_position_marker_blocks();
             int minX = 0;
             int maxX = 0;
             int minY = 0;
@@ -26,22 +40,22 @@ public class NPCHousesHelper {
 
             // first check for house dimensions
             for (int i = 1; i < 10; i++) {
-                if (minX == 0 && level.getBlockState(blockPos.west(i)).is(Tags.WALL_BLOCKS)) {
+                if (minX == 0 && level.getBlockState(blockPos.west(i)).is(wall_blocks)) {
                     minX = -i;
                 }
-                if (maxX == 0 && level.getBlockState(blockPos.east(i)).is(Tags.WALL_BLOCKS)) {
+                if (maxX == 0 && level.getBlockState(blockPos.east(i)).is(wall_blocks)) {
                     maxX = i;
                 }
-                if (minY == 0 && level.getBlockState(blockPos.below(i)).is(Tags.FLOOR_BLOCKS)) {
+                if (minY == 0 && level.getBlockState(blockPos.below(i)).is(floor_blocks)) {
                     minY = -i;
                 }
-                if (maxY == 0 && level.getBlockState(blockPos.above(i)).is(Tags.FLOOR_BLOCKS)) {
+                if (maxY == 0 && level.getBlockState(blockPos.above(i)).is(ceiling_blocks)) {
                     maxY = i;
                 }
-                if (minZ == 0 && level.getBlockState(blockPos.north(i)).is(Tags.WALL_BLOCKS)) {
+                if (minZ == 0 && level.getBlockState(blockPos.north(i)).is(wall_blocks)) {
                     minZ = -i;
                 }
-                if (maxZ == 0 && level.getBlockState(blockPos.south(i)).is(Tags.WALL_BLOCKS)) {
+                if (maxZ == 0 && level.getBlockState(blockPos.south(i)).is(wall_blocks)) {
                     maxZ = i;
                 }
             }
@@ -58,24 +72,31 @@ public class NPCHousesHelper {
             boolean hasChair = false;
             boolean hasSpace = false;
             BlockPos validHomePosition = BlockPos.ZERO;
+            List<BlockPos> markerBlockPositions = new ArrayList<>();
 
             for (int deltaX = minX; deltaX <= maxX; deltaX++) {
                 for (int deltaY = minY; deltaY <= maxY; deltaY++) {
                     for (int deltaZ = minZ; deltaZ <= maxZ; deltaZ++) {
                         BlockPos currentBlockPos = blockPos.offset(deltaX, deltaY, deltaZ);
                         BlockState currentBlockState = level.getBlockState(currentBlockPos);
+
+                        if (home_position_marker_blocks.isPresent() && currentBlockState.is(home_position_marker_blocks.get())) {
+                            markerBlockPositions.add(new BlockPos(currentBlockPos));
+                        }
                         if ((deltaX == minX || deltaX == maxX) && deltaY > minY && deltaY < maxY && deltaZ > minZ && deltaZ < maxZ) {
-                            if (!currentBlockState.is(Tags.WALL_BLOCKS)) {
+                            if (!currentBlockState.is(wall_blocks)) {
                                 return Pair.of(BlockPos.ZERO, "invalid wall blocks in east or west wall");
                             }
                         }
-                        if (deltaX > minX && deltaX < maxX && (deltaY == minY || deltaY == maxY) && deltaZ > minZ && deltaZ < maxZ) {
-                            if (!currentBlockState.is(Tags.FLOOR_BLOCKS)) {
-                                return Pair.of(BlockPos.ZERO, "invalid wall blocks in floor or ceiling");
+                        if (deltaX > minX && deltaX < maxX && deltaZ > minZ && deltaZ < maxZ) {
+                            if (deltaY == minY && !currentBlockState.is(floor_blocks)) {
+                                return Pair.of(BlockPos.ZERO, "invalid floor blocks");
+                            } else if (deltaY == maxY && !currentBlockState.is(ceiling_blocks)) {
+                                return Pair.of(BlockPos.ZERO, "invalid ceiling blocks");
                             }
                         }
                         if (deltaX > minX && deltaX < maxX && deltaY > minY && deltaY < maxY && (deltaZ == minZ || deltaZ == maxZ)) {
-                            if (!currentBlockState.is(Tags.WALL_BLOCKS)) {
+                            if (!currentBlockState.is(wall_blocks)) {
                                 return Pair.of(BlockPos.ZERO, "invalid wall blocks in south or north wall");
                             }
                         }
@@ -84,21 +105,32 @@ public class NPCHousesHelper {
                             if (currentBlockState.is(BlockRegistry.NPC_HOUSE_BLOCK) && !blockPos.equals(currentBlockPos)) {
                                 return Pair.of(BlockPos.ZERO, "Detected another housing block");
                             }
-                            if (currentBlockState.is(Tags.LIGHT_BLOCKS)) {
+                            if (light_blocks.isPresent() && currentBlockState.is(light_blocks.get())) {
                                 hasLight = true;
                             }
-                            if (currentBlockState.is(Tags.TABLE_BLOCKS)) {
+                            if (table_blocks.isPresent() && currentBlockState.is(table_blocks.get())) {
                                 hasTable = true;
                             }
-                            if (currentBlockState.is(Tags.CHAIR_BLOCKS)) {
+                            if (chair_blocks.isPresent() && currentBlockState.is(chair_blocks.get())) {
                                 hasChair = true;
                             }
-                            if (currentBlockState.isAir() && !hasSpace && level.getBlockState(currentBlockPos.above()).isAir()) {
+                            if (home_position_marker_blocks.isEmpty() && currentBlockState.isAir() && !hasSpace && level.getBlockState(currentBlockPos.above()).isAir()) {
                                 validHomePosition = currentBlockPos.above();
                                 hasSpace = true;
                             }
                         }
                     }
+                }
+            }
+            if (!markerBlockPositions.isEmpty()) {
+                int index = 0;
+                while (validHomePosition.equals(BlockPos.ZERO) && index < markerBlockPositions.size() && !hasSpace) {
+                    BlockPos markerBlockPosition = markerBlockPositions.get(index);
+                    if (level.getBlockState(markerBlockPosition.above()).isAir() && level.getBlockState(markerBlockPosition.above(2)).isAir()) {
+                        validHomePosition = markerBlockPosition.above();
+                        hasSpace = true;
+                    }
+                    index++;
                 }
             }
             if (!hasLight) {
