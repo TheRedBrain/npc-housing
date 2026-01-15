@@ -107,7 +107,7 @@ public class NPCHousingBlock extends BaseEntityBlock {
         }
 
         if (player != null) {
-            player.displayClientMessage(Component.translatable(pair.getRight()), true);
+            player.displayClientMessage(Component.translatable(pair.getRight() + " " + pair.getLeft()), true);
         }
     }
 }

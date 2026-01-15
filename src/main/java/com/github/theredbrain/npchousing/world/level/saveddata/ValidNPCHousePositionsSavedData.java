@@ -1,5 +1,6 @@
 package com.github.theredbrain.npchousing.world.level.saveddata;
 
+import com.github.theredbrain.npchousing.NPCHousing;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,7 @@ public class ValidNPCHousePositionsSavedData extends SavedData {
         this.valid_npc_house_positions.clear();
         this.valid_npc_house_positions.addAll(validNpcHousePositions);
 
+        NPCHousing.info("valid_npc_house_positions: " + valid_npc_house_positions);
         this.setDirty();
     }
 
