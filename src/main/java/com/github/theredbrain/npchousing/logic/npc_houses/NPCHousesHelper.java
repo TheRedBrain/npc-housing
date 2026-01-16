@@ -23,14 +23,14 @@ public class NPCHousesHelper {
     public static Pair<BlockPos, String> getValidHomePosition(ServerLevel level, BlockPos blockPos) {
         if (level.getBlockEntity(blockPos) instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
 
-            NPCHousingBlockEntity.NPCHousingBlockData npcHousingBlockData = npcHousingBlockEntity.getNpcHousingBlockData();
-            TagKey<Block> wall_blocks = npcHousingBlockData.wall_blocks();
-            TagKey<Block> floor_blocks = npcHousingBlockData.floor_blocks();
-            TagKey<Block> ceiling_blocks = npcHousingBlockData.ceiling_blocks();
-            Optional<TagKey<Block>> light_blocks = npcHousingBlockData.light_blocks();
-            Optional<TagKey<Block>> table_blocks = npcHousingBlockData.table_blocks();
-            Optional<TagKey<Block>> chair_blocks = npcHousingBlockData.chair_blocks();
-            Optional<TagKey<Block>> home_position_marker_blocks = npcHousingBlockData.home_position_marker_blocks();
+            NPCHousingBlockEntity.NPCHousingBlockSettingsData npcHousingBlockSettingsData = npcHousingBlockEntity.getNpcHousingBlockSettingsData();
+            TagKey<Block> wall_blocks = npcHousingBlockSettingsData.wall_blocks();
+            TagKey<Block> floor_blocks = npcHousingBlockSettingsData.floor_blocks();
+            TagKey<Block> ceiling_blocks = npcHousingBlockSettingsData.ceiling_blocks();
+            Optional<TagKey<Block>> light_blocks = npcHousingBlockSettingsData.light_blocks();
+            Optional<TagKey<Block>> table_blocks = npcHousingBlockSettingsData.table_blocks();
+            Optional<TagKey<Block>> chair_blocks = npcHousingBlockSettingsData.chair_blocks();
+            Optional<TagKey<Block>> home_position_marker_blocks = npcHousingBlockSettingsData.home_position_marker_blocks();
             int minX = 0;
             int maxX = 0;
             int minY = 0;

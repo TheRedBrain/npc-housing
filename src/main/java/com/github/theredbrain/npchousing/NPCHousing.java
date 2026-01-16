@@ -1,6 +1,6 @@
 package com.github.theredbrain.npchousing;
 
-import com.github.theredbrain.npchousing.core.component.NPCHousingBlockDataComponent;
+import com.github.theredbrain.npchousing.core.component.NPCHousingBlockSettingsDataComponent;
 import com.github.theredbrain.npchousing.registry.BlockRegistry;
 import com.github.theredbrain.npchousing.registry.CustomDynamicRegistries;
 import com.github.theredbrain.npchousing.registry.DataComponentTypeRegistry;
@@ -16,7 +16,7 @@ public class NPCHousing implements ModInitializer {
     public static final String MOD_ID = "npchousing";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    public static DataComponentType<NPCHousingBlockDataComponent> NPC_HOUSING_BLOCK_DATA;
+    public static DataComponentType<NPCHousingBlockSettingsDataComponent> NPC_HOUSING_BLOCK_SETTINGS_DATA;
 
     @Override
     public void onInitialize() {

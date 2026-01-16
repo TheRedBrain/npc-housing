@@ -103,7 +103,9 @@ public class NPCHousingBlock extends BaseEntityBlock {
         }
 
         if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
-            npcHousingBlockEntity.setNpcHomePosition(pair.getLeft());
+            NPCHousingBlockEntity.HousedNPCData housedNPCData = npcHousingBlockEntity.getHousedNpcData();
+
+            npcHousingBlockEntity.setHousedNpcData(new NPCHousingBlockEntity.HousedNPCData(pair.getLeft(), housedNPCData.reserved_npc_id(), housedNPCData.npc_id(), housedNPCData.npc_uuid_string()));
         }
 
         if (player != null) {
