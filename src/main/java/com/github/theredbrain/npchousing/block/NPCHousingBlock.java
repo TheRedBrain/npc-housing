@@ -1,5 +1,6 @@
 package com.github.theredbrain.npchousing.block;
 
+import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
 import com.github.theredbrain.npchousing.logic.npc_houses.NPCHousesHelper;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
@@ -52,7 +53,7 @@ public class NPCHousingBlock extends BaseEntityBlock {
     }
 
     public <T extends BlockEntity> @org.jspecify.annotations.Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return blockState.getValue(HAS_VALID_HOUSE) ? createTickerHelper(blockEntityType, EntityRegistry.NPC_HOUSING_BLOCK_ENTITY, NPCHousingBlockEntity::tick) : null;
+        return blockState.getValue(HAS_VALID_HOUSE) ? createTickerHelper(blockEntityType, EntityRegistry.NPC_HOUSING_BLOCK_ENTITY, NPCHousingBlockEntity::validHouseTick) : createTickerHelper(blockEntityType, EntityRegistry.NPC_HOUSING_BLOCK_ENTITY, NPCHousingBlockEntity::invalidHouseTick);
     }
 
     @Override
@@ -74,7 +75,10 @@ public class NPCHousingBlock extends BaseEntityBlock {
         super.onPlace(blockState, level, blockPos, blockState2, bl);
     }
 
-    public static void updateHousingBlockStatus(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable Player player) {
+    public static boolean updateHousingBlockStatus(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable Player player) {
+
+        NPCHousing.info("############# NPCHousingBlock::updateHousingBlockStatus #############");
+
         BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
 
         Pair<BlockPos, String> pair = NPCHousesHelper.getValidHomePosition(serverLevel, blockPos);
@@ -83,33 +87,49 @@ public class NPCHousingBlock extends BaseEntityBlock {
         List<BlockPos> newList = new ArrayList<>(validNPCHousePositionsSavedData.getValidNpcHousePositions());
 
         boolean listContainsPosition = newList.contains(blockPos);
+        boolean houseIsValid;
 
         if (pair.getLeft() != BlockPos.ZERO) {
 
+            NPCHousing.info("home_pos != BlockPos.ZERO");
+
             if (!listContainsPosition) {
+                NPCHousing.info("listContainsPosition");
                 newList.add(blockPos);
                 validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
             }
 
-            serverLevel.setBlock(blockPos, blockState.trySetValue(HAS_VALID_HOUSE, true), 2);
+            houseIsValid = true;
         } else {
 
+            NPCHousing.info("home_pos == BlockPos.ZERO");
+
             if (listContainsPosition) {
+                NPCHousing.info("listContainsPosition");
                 newList.remove(blockPos);
                 validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
             }
 
-            serverLevel.setBlock(blockPos, blockState.trySetValue(HAS_VALID_HOUSE, false), 2);
+            houseIsValid = false;
         }
 
-        if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
-            NPCHousingBlockEntity.HousedNPCData housedNPCData = npcHousingBlockEntity.getHousedNpcData();
+//        if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
+////            NPCHousingBlockEntity.NPCHousingBlockSettingsData npcHousingBlockSettingsData = npcHousingBlockEntity.getNpcHousingBlockSettingsData();
+//            NPCHousingBlockEntity.HousedNPCData housedNPCData = npcHousingBlockEntity.getHousedNpcData();
+//
+////            String default_npc_id = npcHousingBlockSettingsData.default_npc_id();
+//            npcHousingBlockEntity.setHousedNpcData(new NPCHousingBlockEntity.HousedNPCData(pair.getLeft(), /*default_npc_id.isEmpty() ? */housedNPCData.reserved_npc_id()/* : default_npc_id*/, housedNPCData.npc_id(), housedNPCData.npc_uuid_string()));
+//        }
 
-            npcHousingBlockEntity.setHousedNpcData(new NPCHousingBlockEntity.HousedNPCData(pair.getLeft(), housedNPCData.reserved_npc_id(), housedNPCData.npc_id(), housedNPCData.npc_uuid_string()));
-        }
+        BlockState blockState2 = blockState.trySetValue(HAS_VALID_HOUSE, houseIsValid);
+        serverLevel.setBlock(blockPos, blockState2, Block.UPDATE_ALL);
+//        serverLevel.sendBlockUpdated(blockPos, blockState, blockState, Block.UPDATE_ALL);
 
         if (player != null) {
             player.displayClientMessage(Component.translatable(pair.getRight() + " " + pair.getLeft()), true);
+        } else {
+            NPCHousing.info(pair.getRight() + " " + pair.getLeft());
         }
+        return houseIsValid;
     }
 }

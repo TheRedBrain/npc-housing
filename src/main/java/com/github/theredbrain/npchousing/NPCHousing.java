@@ -7,6 +7,7 @@ import com.github.theredbrain.npchousing.registry.CustomDynamicRegistries;
 import com.github.theredbrain.npchousing.registry.DataComponentTypeRegistry;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
 import com.github.theredbrain.npchousing.registry.EnvironmentAttributesRegistry;
+import com.github.theredbrain.npchousing.registry.ServerEventsRegistry;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import net.fabricmc.api.ModInitializer;
@@ -37,6 +38,7 @@ public class NPCHousing implements ModInitializer {
         DataComponentTypeRegistry.init();
         EntityRegistry.init();
         EnvironmentAttributesRegistry.init();
+        ServerEventsRegistry.initializeEvents();
     }
 
     public static Identifier identifier(String path) {
