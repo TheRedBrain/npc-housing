@@ -2,7 +2,7 @@ package com.github.theredbrain.npchousing.registry;
 
 import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.block.entity.NPCHousingBlockEntity;
-import com.github.theredbrain.npchousing.world.entity.passive.HousedNPC;
+import com.github.theredbrain.npchousing.world.entity.passive.HousedNPCEntity;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -18,7 +18,7 @@ public class EntityRegistry {
 
     public static BlockEntityType<NPCHousingBlockEntity> NPC_HOUSING_BLOCK_ENTITY;
 
-    public static EntityType<HousedNPC> HOUSED_NPC_ENTITY_TYPE;
+    public static EntityType<HousedNPCEntity> HOUSED_NPC_ENTITY_TYPE;
 
     private static <T extends Entity> EntityType<T> register(ResourceKey<EntityType<?>> resourceKey, EntityType.Builder<T> builder) {
         return Registry.register(BuiltInRegistries.ENTITY_TYPE, resourceKey, builder.build(resourceKey));
@@ -29,7 +29,7 @@ public class EntityRegistry {
     }
 
     public static void registerEntityAttributes() {
-        FabricDefaultAttributeRegistry.register(EntityRegistry.HOUSED_NPC_ENTITY_TYPE, HousedNPC.createAttributes());
+        FabricDefaultAttributeRegistry.register(EntityRegistry.HOUSED_NPC_ENTITY_TYPE, HousedNPCEntity.createAttributes());
     }
 
     static {
@@ -40,7 +40,7 @@ public class EntityRegistry {
 
         HOUSED_NPC_ENTITY_TYPE = register(
                 ResourceKey.create(Registries.ENTITY_TYPE, NPCHousing.identifier("housed_npc")),
-                EntityType.Builder.of(HousedNPC::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10));
+                EntityType.Builder.of(HousedNPCEntity::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10));
 
     }
 }

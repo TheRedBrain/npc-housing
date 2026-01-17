@@ -1,7 +1,7 @@
 package com.github.theredbrain.npchousing;
 
-import com.github.theredbrain.npchousing.registry.EntityRegistry;
 import com.github.theredbrain.npchousing.client.renderer.entity.HousedNPCRenderer;
+import com.github.theredbrain.npchousing.registry.EntityRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 

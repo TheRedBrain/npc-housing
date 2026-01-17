@@ -29,12 +29,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class HousedNPC extends Mob implements VillagerDataHolder {
-    private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(HousedNPC.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA = SynchedEntityData.defineId(HousedNPC.class, EntityDataSerializers.VILLAGER_DATA);
+public class HousedNPCEntity extends Mob implements VillagerDataHolder {
+    private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(HousedNPCEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA = SynchedEntityData.defineId(HousedNPCEntity.class, EntityDataSerializers.VILLAGER_DATA);
 
 
-    public HousedNPC(EntityType<? extends HousedNPC> entityType, Level level) {
+    public HousedNPCEntity(EntityType<? extends HousedNPCEntity> entityType, Level level) {
         super(entityType, level);
         this.setVillagerData(this.getVillagerData().withType(level.registryAccess().getOrThrow(VillagerType.PLAINS)).withProfession(level.registryAccess(), VillagerProfession.NONE));
     }
@@ -103,10 +103,15 @@ public class HousedNPC extends Mob implements VillagerDataHolder {
 
     @Override
     public void tick() {
+
+        // check should_despawn
+
         super.tick();
         if (this.getUnhappyCounter() > 0) {
             this.setUnhappyCounter(this.getUnhappyCounter() - 1);
         }
+
+
     }
 
     @Override

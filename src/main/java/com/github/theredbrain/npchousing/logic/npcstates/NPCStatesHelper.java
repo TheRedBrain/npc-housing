@@ -17,7 +17,7 @@ public class NPCStatesHelper {
         updateNPCState(level, npcId, new NPCState(oldNpcState.should_despawn(), oldNpcState.uuidString(), oldNpcState.unlocked(), spawned, oldNpcState.housing_block_pos(), oldNpcState.despawn_counter()));
     }
 
-    public static void setNPCHousingBlockPosition(ServerLevel level, String npcId, BlockPos housingBlockPos) {
+    public static void setHousingBlockPosition(ServerLevel level, String npcId, BlockPos housingBlockPos) {
         NPCState oldNpcState = getNPCState(level, npcId);
 
         updateNPCState(level, npcId, new NPCState(oldNpcState.should_despawn(), oldNpcState.uuidString(), oldNpcState.unlocked(), oldNpcState.spawned(), housingBlockPos, oldNpcState.despawn_counter()));

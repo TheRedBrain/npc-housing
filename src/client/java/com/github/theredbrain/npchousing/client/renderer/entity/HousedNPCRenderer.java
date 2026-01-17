@@ -1,6 +1,6 @@
 package com.github.theredbrain.npchousing.client.renderer.entity;
 
-import com.github.theredbrain.npchousing.world.entity.passive.HousedNPC;
+import com.github.theredbrain.npchousing.world.entity.passive.HousedNPCEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class HousedNPCRenderer extends AgeableMobRenderer<HousedNPC, VillagerRenderState, VillagerModel> {
+public class HousedNPCRenderer extends AgeableMobRenderer<HousedNPCEntity, VillagerRenderState, VillagerModel> {
     private static final Identifier VILLAGER_BASE_SKIN = Identifier.withDefaultNamespace("textures/entity/villager/villager.png");
     public static final CustomHeadLayer.Transforms CUSTOM_HEAD_TRANSFORMS = new CustomHeadLayer.Transforms(-0.1171875F, -0.07421875F, 1.0F);
 
@@ -47,10 +47,10 @@ public class HousedNPCRenderer extends AgeableMobRenderer<HousedNPC, VillagerRen
         return new VillagerRenderState();
     }
 
-    public void extractRenderState(HousedNPC housedNPC, VillagerRenderState villagerRenderState, float f) {
-        super.extractRenderState(housedNPC, villagerRenderState, f);
-        HoldingEntityRenderState.extractHoldingEntityRenderState(housedNPC, villagerRenderState, this.itemModelResolver);
-        villagerRenderState.isUnhappy = housedNPC.getUnhappyCounter() > 0;
-        villagerRenderState.villagerData = housedNPC.getVillagerData();
+    public void extractRenderState(HousedNPCEntity housedNPCEntity, VillagerRenderState villagerRenderState, float f) {
+        super.extractRenderState(housedNPCEntity, villagerRenderState, f);
+        HoldingEntityRenderState.extractHoldingEntityRenderState(housedNPCEntity, villagerRenderState, this.itemModelResolver);
+        villagerRenderState.isUnhappy = housedNPCEntity.getUnhappyCounter() > 0;
+        villagerRenderState.villagerData = housedNPCEntity.getVillagerData();
     }
 }
