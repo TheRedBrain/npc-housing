@@ -1,0 +1,10 @@
+{
+  "maxDespawnCounter": 2,
+  "possibleFirstNames": [],
+  "dialogueIdentifier": "",
+  "canBeAttackedByPlayer": false,
+  "defendsThemSelf": false,
+  "unlockAdvancement": "",
+  "villagerType": "taiga",
+  "villagerProfession": "armorer"
+}
