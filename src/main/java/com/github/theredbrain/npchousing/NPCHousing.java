@@ -3,6 +3,7 @@ package com.github.theredbrain.npchousing;
 import com.github.theredbrain.npchousing.config.ServerConfig;
 import com.github.theredbrain.npchousing.core.component.NPCHousingBlockSettingsDataComponent;
 import com.github.theredbrain.npchousing.registry.BlockRegistry;
+import com.github.theredbrain.npchousing.registry.CommandRegistry;
 import com.github.theredbrain.npchousing.registry.CustomDynamicRegistries;
 import com.github.theredbrain.npchousing.registry.DataComponentTypeRegistry;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
@@ -34,6 +35,7 @@ public class NPCHousing implements ModInitializer {
         SERVER_CONFIG = ConfigApiJava.registerAndLoadConfig(ServerConfig::new, RegisterType.BOTH);
 
         BlockRegistry.init();
+        CommandRegistry.registerCommands();
         CustomDynamicRegistries.init();
         DataComponentTypeRegistry.init();
         EntityRegistry.init();

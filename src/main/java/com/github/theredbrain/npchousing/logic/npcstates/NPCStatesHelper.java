@@ -218,6 +218,22 @@ public class NPCStatesHelper {
                 npcStatesSavedData.setNPCStates(npcStates);
             }
         }
+        populateNPCStates(server, level);
+    }
+
+    public static void resetNPCState(ServerLevel level, String npcId) {
+
+        NPCStatesSavedData npcStatesSavedData = NPCStatesSavedData.getNPCStatesSavedData(level);
+        Object2ObjectOpenHashMap<String, NPCState> npcStates = npcStatesSavedData.getNPCStates();
+
+        npcStates.remove(npcId);
+
+        Optional<Holder.Reference<HousedNPC>> optionalHousedNPCReference = level.getServer().reloadableRegistries().lookup().lookupOrThrow(CustomDynamicRegistries.HOUSED_NPC_REGISTRY_KEY).get(ResourceKey.create(CustomDynamicRegistries.HOUSED_NPC_REGISTRY_KEY, Identifier.parse(npcId)));
+        if (optionalHousedNPCReference.isPresent()) {
+            npcStates.put(npcId, getInitialNPCState(level, optionalHousedNPCReference.get().value()));
+        }
+
+        npcStatesSavedData.setNPCStates(npcStates);
     }
 
     public static void populateNPCStates(MinecraftServer server, @Nullable ServerLevel level) {
@@ -227,23 +243,7 @@ public class NPCStatesHelper {
             Object2ObjectOpenHashMap<String, NPCState> npcStates = npcStatesSavedData.getNPCStates();
 
             for (Holder.Reference<HousedNPC> housedNPCReference : server.reloadableRegistries().lookup().lookupOrThrow(CustomDynamicRegistries.HOUSED_NPC_REGISTRY_KEY).listElements().toList()) {
-                HousedNPC housedNPC = housedNPCReference.value();
-                npcStates.put(housedNPCReference.key().identifier().toString(), new NPCState(
-                        housedNPC.unlockAdvancement(),
-                        housedNPC.unlockAdvancement().isEmpty(),
-                        "",
-                        getRandomFirstName(level, housedNPC.possibleFirstNames()),
-                        housedNPC.dialogueIdentifier(),
-                        new BlockPos(0, -100, 0),
-                        new BlockPos(0, -100, 0),
-                        housedNPC.maxDespawnCounter(),
-                        0,
-                        false,
-                        housedNPC.canBeAttackedByPlayer(),
-                        housedNPC.defendsThemSelf(),
-                        housedNPC.villagerType(),
-                        housedNPC.villagerProfession()
-                ));
+                npcStates.put(housedNPCReference.key().identifier().toString(), getInitialNPCState(level, housedNPCReference.value()));
             }
             npcStatesSavedData.setNPCStates(npcStates);
         } else {
@@ -252,23 +252,7 @@ public class NPCStatesHelper {
                 Object2ObjectOpenHashMap<String, NPCState> npcStates = npcStatesSavedData.getNPCStates();
 
                 for (Holder.Reference<HousedNPC> housedNPCReference : server.reloadableRegistries().lookup().lookupOrThrow(CustomDynamicRegistries.HOUSED_NPC_REGISTRY_KEY).listElements().toList()) {
-                    HousedNPC housedNPC = housedNPCReference.value();
-                    npcStates.put(housedNPCReference.key().identifier().toString(), new NPCState(
-                            housedNPC.unlockAdvancement(),
-                            housedNPC.unlockAdvancement().isEmpty(),
-                            "",
-                            getRandomFirstName(serverLevel, housedNPC.possibleFirstNames()),
-                            housedNPC.dialogueIdentifier(),
-                            new BlockPos(0, -100, 0),
-                            new BlockPos(0, -100, 0),
-                            housedNPC.maxDespawnCounter(),
-                            0,
-                            false,
-                            housedNPC.canBeAttackedByPlayer(),
-                            housedNPC.defendsThemSelf(),
-                            housedNPC.villagerType(),
-                            housedNPC.villagerProfession()
-                    ));
+                    npcStates.put(housedNPCReference.key().identifier().toString(), getInitialNPCState(serverLevel, housedNPCReference.value()));
                 }
                 npcStatesSavedData.setNPCStates(npcStates);
             }
@@ -277,5 +261,24 @@ public class NPCStatesHelper {
 
     public static String getRandomFirstName(ServerLevel serverLevel, List<String> possibleFirstNames) {
         return possibleFirstNames.size() > 1 ? possibleFirstNames.get(serverLevel.random.nextInt(possibleFirstNames.size() - 1)) : possibleFirstNames.isEmpty() ? "" : possibleFirstNames.getFirst();
+    }
+
+    public static NPCState getInitialNPCState(ServerLevel serverLevel, HousedNPC housedNPC) {
+        return new NPCState(
+                housedNPC.unlockAdvancement(),
+                housedNPC.unlockAdvancement().isEmpty(),
+                "",
+                getRandomFirstName(serverLevel, housedNPC.possibleFirstNames()),
+                housedNPC.dialogueIdentifier(),
+                new BlockPos(0, -100, 0),
+                new BlockPos(0, -100, 0),
+                housedNPC.maxDespawnCounter(),
+                0,
+                false,
+                housedNPC.canBeAttackedByPlayer(),
+                housedNPC.defendsThemSelf(),
+                housedNPC.villagerType(),
+                housedNPC.villagerProfession()
+        );
     }
 }
