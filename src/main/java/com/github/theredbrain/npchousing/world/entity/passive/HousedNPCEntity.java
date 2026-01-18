@@ -125,7 +125,9 @@ public class HousedNPCEntity extends Mob implements VillagerDataHolder {
                 this.discard();
             }
 
-//            if (npcState.isHomeless() && )
+        } else {
+            this.setHousedNPCId("");
+            this.discard();
         }
 
     }

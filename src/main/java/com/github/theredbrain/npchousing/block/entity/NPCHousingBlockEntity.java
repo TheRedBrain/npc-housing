@@ -3,7 +3,6 @@ package com.github.theredbrain.npchousing.block.entity;
 import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.block.NPCHousingBlock;
 import com.github.theredbrain.npchousing.core.component.NPCHousingBlockSettingsDataComponent;
-import com.github.theredbrain.npchousing.data.HousedNPC;
 import com.github.theredbrain.npchousing.logic.npcstates.NPCState;
 import com.github.theredbrain.npchousing.logic.npcstates.NPCStatesHelper;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
@@ -131,36 +130,40 @@ public class NPCHousingBlockEntity extends BlockEntity {
 
                 NPCState npcState = NPCStatesHelper.getNPCState(serverLevel, housedNPCData.npc_id());
 
-                boolean attemptSpawningNPC = serverLevel.random.nextInt(10) == 0;
-                NPCHousing.sendDebuggingMessage("attemptSpawningNPC: " + attemptSpawningNPC, null);
-                if (npcState.uuid_string().isEmpty() && attemptSpawningNPC) {
-                    if (npcHousingBlockEntity.spawnEntity()) {
+                if (npcState != null) {
 
-                        NPCHousing.sendDebuggingMessage("spawning of new npc successful", null);
+                    boolean attemptSpawningNPC = serverLevel.random.nextInt(10) == 0;
 
-                    } else {
+                    if (npcState.uuid_string().isEmpty() && attemptSpawningNPC) {
 
-                        NPCHousing.sendDebuggingMessage("spawning of new npc unsuccessful", null);
+                        if (npcHousingBlockEntity.spawnEntity()) {
 
-                    }
-                } else if (serverLevel.environmentAttributes().getValue(EnvironmentAttributesRegistry.NPCS_TELEPORT_TO_HOUSES, pos)) {
-                    try {
-                        UUID uuid = UUID.fromString(npcState.uuid_string());
-                        Entity entity = serverLevel.getEntity(uuid);
-                        if (entity instanceof HousedNPCEntity housedNPCEntity) {
-                            BlockPos npcHomePosition = npcHousingBlockEntity.getHousedNpcData().npc_home_position();
-                            housedNPCEntity.teleportTo(serverLevel, npcHomePosition.getX() + 0.5, npcHomePosition.getY(), npcHomePosition.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
-                            NPCHousing.sendDebuggingMessage("Teleporting NPC to home position: " + npcHousingBlockEntity.getHousedNpcData().npc_home_position().toShortString(), null);
-                        } else if (entity != null) {
-                            entity.discard();
-                            NPCStatesHelper.setUUIDString(serverLevel, housedNPCData.npc_id(), "");
+                            NPCHousing.sendDebuggingMessage("spawning of new npc successful", null);
 
-                            NPCHousing.sendDebuggingMessage("NPC House referenced a non-HousedNPC entity. The entity will be discarded!", null);
+                        } else {
+
+                            NPCHousing.sendDebuggingMessage("spawning of new npc unsuccessful", null);
 
                         }
-                    } catch (IllegalArgumentException illegalArgumentException) {
-                        NPCStatesHelper.setUUIDString(serverLevel, housedNPCData.npc_id(), "");
-                        NPCHousing.info("Invalid UUID found in a NPC State! This should not have happened!");
+                    } else if (serverLevel.environmentAttributes().getValue(EnvironmentAttributesRegistry.NPCS_TELEPORT_TO_HOUSES, pos)) {
+                        try {
+                            UUID uuid = UUID.fromString(npcState.uuid_string());
+                            Entity entity = serverLevel.getEntity(uuid);
+                            if (entity instanceof HousedNPCEntity housedNPCEntity) {
+                                BlockPos npcHomePosition = npcHousingBlockEntity.getHousedNpcData().npc_home_position();
+                                housedNPCEntity.teleportTo(serverLevel, npcHomePosition.getX() + 0.5, npcHomePosition.getY(), npcHomePosition.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+                                NPCHousing.sendDebuggingMessage("Teleporting NPC to home position: " + npcHousingBlockEntity.getHousedNpcData().npc_home_position().toShortString(), null);
+                            } else if (entity != null) {
+                                entity.discard();
+                                NPCStatesHelper.setUUIDString(serverLevel, housedNPCData.npc_id(), "");
+
+                                NPCHousing.sendDebuggingMessage("NPC House referenced a non-HousedNPC entity. The entity will be discarded!", null);
+
+                            }
+                        } catch (IllegalArgumentException illegalArgumentException) {
+                            NPCStatesHelper.setUUIDString(serverLevel, housedNPCData.npc_id(), "");
+                            NPCHousing.info("Invalid UUID found in a NPC State! This should not have happened!");
+                        }
                     }
                 }
             }
@@ -237,13 +240,17 @@ public class NPCHousingBlockEntity extends BlockEntity {
 
                     NPCState npcState = NPCStatesHelper.getNPCState(serverLevel, this.getHousedNpcData().npc_id());
 
-                    NPCHousing.info("npcState: " + npcState);
+                    if (npcState == null) {
+                        entity.discard();
+                        return false;
+                    }
 
                     housedNPCEntity.setVillagerData(new VillagerData(
                             npcState.villagerType(),
                             npcState.villagerProfession(),
                             1
                     ));
+
                     housedNPCEntity.setHousedNPCId(this.getHousedNpcData().npc_id());
 
                     String uuidString = housedNPCEntity.getStringUUID();

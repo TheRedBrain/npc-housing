@@ -34,11 +34,7 @@ public class ServerEventsRegistry {
 
             if (serverLevel.dimension() == Level.OVERWORLD) {
 
-                NPCStatesSavedData npcStatesSavedData = NPCStatesSavedData.getNPCStatesSavedData(serverLevel);
-                if (npcStatesSavedData.getNPCStates().isEmpty()) {
-
-                    NPCStatesHelper.populateNPCStates(serverLevel.getServer(), serverLevel);
-                }
+                NPCStatesHelper.populateNPCStatesIfNecessary(serverLevel.getServer(), serverLevel);
 
                 ValidNPCHousePositionsSavedData validNPCHousePositionsSavedData = ValidNPCHousePositionsSavedData.getValidNpcHousePositions(serverLevel);
 
@@ -61,7 +57,9 @@ public class ServerEventsRegistry {
                         // remove outdated reserved_npc_id from housing block
                         if (!reserved_npc_id.isEmpty()) {
 
-                            if (!npcStatesSavedData.getNPCStates().get(reserved_npc_id).reserved_housing_block_pos().equals(blockPos)) {
+                            NPCState npcState = NPCStatesHelper.getNPCState(serverLevel, reserved_npc_id);
+
+                            if (npcState == null || !npcState.reserved_housing_block_pos().equals(blockPos)) {
                                 reserved_npc_id = "";
 
                                 NPCHousing.sendDebuggingMessage("remove outdated reserved_npc_id from housing block", null);
@@ -69,7 +67,7 @@ public class ServerEventsRegistry {
                             }
                         }
 
-                        for (Map.Entry<String, NPCState> npcStateEntry : npcStatesSavedData.getNPCStates().entrySet()) {
+                        for (Map.Entry<String, NPCState> npcStateEntry : NPCStatesHelper.getAllNPCStates(serverLevel).entrySet()) {;
                             String npcID = npcStateEntry.getKey();
                             NPCState npcState = npcStateEntry.getValue();
 
@@ -110,7 +108,7 @@ public class ServerEventsRegistry {
             for (Map.Entry<String, NPCState> npcStateEntry : npcStatesSavedData.getNPCStates().entrySet()) {
                 NPCState npcState = npcStateEntry.getValue();
 
-                NPCHousing.info(npcStateEntry.getKey() + ": " + npcState);
+//                NPCHousing.info(npcStateEntry.getKey() + ": " + npcState);
 //                if (!npcState.unlocked() || npcState.should_despawn()) {
 //                    continue;
 //                }
