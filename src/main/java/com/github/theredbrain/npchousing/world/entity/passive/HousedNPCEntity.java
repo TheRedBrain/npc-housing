@@ -1,5 +1,7 @@
 package com.github.theredbrain.npchousing.world.entity.passive;
 
+import com.github.theredbrain.npchousing.logic.npcstates.NPCState;
+import com.github.theredbrain.npchousing.logic.npcstates.NPCStatesHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -32,11 +34,12 @@ import org.jspecify.annotations.Nullable;
 public class HousedNPCEntity extends Mob implements VillagerDataHolder {
     private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(HousedNPCEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA = SynchedEntityData.defineId(HousedNPCEntity.class, EntityDataSerializers.VILLAGER_DATA);
-
+    private static final EntityDataAccessor<String> DATA_HOUSED_NPC_ID = SynchedEntityData.defineId(HousedNPCEntity.class, EntityDataSerializers.STRING);
 
     public HousedNPCEntity(EntityType<? extends HousedNPCEntity> entityType, Level level) {
         super(entityType, level);
-        this.setVillagerData(this.getVillagerData().withType(level.registryAccess().getOrThrow(VillagerType.PLAINS)).withProfession(level.registryAccess(), VillagerProfession.NONE));
+        this.setVillagerData(this.getVillagerData()/*.withType(level.registryAccess().getOrThrow(VillagerType.PLAINS)).withProfession(level.registryAccess(), VillagerProfession.NONE)*/);
+        this.setHousedNPCId(this.getHousedNPCId()/*.withType(level.registryAccess().getOrThrow(VillagerType.PLAINS)).withProfession(level.registryAccess(), VillagerProfession.NONE)*/);
     }
 //    public HousedNPC(EntityType<? extends HousedNPC> entityType, Level level) {
 //        this(entityType, level, VillagerType.PLAINS);
@@ -99,18 +102,33 @@ public class HousedNPCEntity extends Mob implements VillagerDataHolder {
 //        }
 
         super.customServerAiStep(serverLevel);
+
+        NPCState npcState = NPCStatesHelper.getNPCState(serverLevel, this.getHousedNPCId());
+
+        if (npcState != null) {
+
+            // check should_despawn
+            if (npcState.should_despawn()) {
+                this.despawn(serverLevel);
+            }
+
+//            if (npcState.isHomeless() && )
+        }
+
+    }
+
+    private void despawn(ServerLevel serverLevel) {
+        NPCStatesHelper.afterNPCEntityDespawn(serverLevel, this.getHousedNPCId());
+        this.discard();
     }
 
     @Override
     public void tick() {
 
-        // check should_despawn
-
         super.tick();
         if (this.getUnhappyCounter() > 0) {
             this.setUnhappyCounter(this.getUnhappyCounter() - 1);
         }
-
 
     }
 
@@ -156,6 +174,7 @@ public class HousedNPCEntity extends Mob implements VillagerDataHolder {
         super.defineSynchedData(builder);
         builder.define(DATA_UNHAPPY_COUNTER, 0);
         builder.define(DATA_VILLAGER_DATA, createDefaultVillagerData());
+        builder.define(DATA_HOUSED_NPC_ID, "");
     }
 
     public static VillagerData createDefaultVillagerData() {
@@ -168,6 +187,7 @@ public class HousedNPCEntity extends Mob implements VillagerDataHolder {
     protected void addAdditionalSaveData(ValueOutput valueOutput) {
         super.addAdditionalSaveData(valueOutput);
         valueOutput.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        valueOutput.putString("HousedNPCId", this.getHousedNPCId());
 //        valueOutput.putByte("FoodLevel", (byte)this.foodLevel);
 //        valueOutput.store("Gossips", GossipContainer.CODEC, this.gossips);
 //        valueOutput.putInt("Xp", this.villagerXp);
@@ -183,6 +203,7 @@ public class HousedNPCEntity extends Mob implements VillagerDataHolder {
     protected void readAdditionalSaveData(ValueInput valueInput) {
         super.readAdditionalSaveData(valueInput);
         this.entityData.set(DATA_VILLAGER_DATA, (VillagerData) valueInput.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
+        this.entityData.set(DATA_HOUSED_NPC_ID, valueInput.getString("HousedNPCId").orElse(""));
 //        this.foodLevel = valueInput.getByteOr("FoodLevel", (byte)0);
 //        this.gossips.clear();
 //        valueInput.read("Gossips", GossipContainer.CODEC).ifPresent(this.gossips::putAll);
@@ -238,6 +259,14 @@ public class HousedNPCEntity extends Mob implements VillagerDataHolder {
     @Override
     public VillagerData getVillagerData() {
         return this.entityData.get(DATA_VILLAGER_DATA);
+    }
+
+    public void setHousedNPCId(String npcId) {
+        this.entityData.set(DATA_HOUSED_NPC_ID, npcId);
+    }
+
+    public String getHousedNPCId() {
+        return this.entityData.get(DATA_HOUSED_NPC_ID);
     }
 
     @Nullable
