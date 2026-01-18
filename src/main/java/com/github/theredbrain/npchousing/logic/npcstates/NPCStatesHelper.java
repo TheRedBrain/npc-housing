@@ -276,6 +276,6 @@ public class NPCStatesHelper {
     }
 
     public static String getRandomFirstName(ServerLevel serverLevel, List<String> possibleFirstNames) {
-        return possibleFirstNames.get(serverLevel.random.nextInt(possibleFirstNames.size() - 1));
+        return possibleFirstNames.size() > 1 ? possibleFirstNames.get(serverLevel.random.nextInt(possibleFirstNames.size() - 1)) : possibleFirstNames.isEmpty() ? "" : possibleFirstNames.getFirst();
     }
 }

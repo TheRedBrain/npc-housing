@@ -1,5 +1,6 @@
 package com.github.theredbrain.npchousing.world.entity.passive;
 
+import com.github.theredbrain.npchousing.NPCHousing;
 import com.github.theredbrain.npchousing.logic.npcstates.NPCState;
 import com.github.theredbrain.npchousing.logic.npcstates.NPCStatesHelper;
 import net.minecraft.core.Holder;
@@ -16,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -30,6 +32,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Objects;
 
 public class HousedNPCEntity extends Mob implements VillagerDataHolder {
     private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(HousedNPCEntity.class, EntityDataSerializers.INT);
@@ -103,13 +107,22 @@ public class HousedNPCEntity extends Mob implements VillagerDataHolder {
 
         super.customServerAiStep(serverLevel);
 
+//        NPCHousing.sendDebuggingMessage("housedNPCEntity at " + this.blockPosition().toShortString(), null);
+
         NPCState npcState = NPCStatesHelper.getNPCState(serverLevel, this.getHousedNPCId());
 
         if (npcState != null) {
 
+            if (!Objects.equals(npcState.uuid_string(), this.stringUUID)) {
+                // set npcId to "" to prevent npc despawning behaviour
+                this.setHousedNPCId("");
+
+                this.discard();
+            }
+
             // check should_despawn
             if (npcState.should_despawn()) {
-                this.despawn(serverLevel);
+                this.discard();
             }
 
 //            if (npcState.isHomeless() && )
@@ -117,9 +130,14 @@ public class HousedNPCEntity extends Mob implements VillagerDataHolder {
 
     }
 
-    private void despawn(ServerLevel serverLevel) {
-        NPCStatesHelper.afterNPCEntityDespawn(serverLevel, this.getHousedNPCId());
-        this.discard();
+    @Override
+    public void onRemoval(Entity.RemovalReason removalReason) {
+        super.onRemoval(removalReason);
+
+        if (removalReason.shouldDestroy() && this.level() instanceof ServerLevel serverLevel && !this.getHousedNPCId().isEmpty()) {
+
+            NPCStatesHelper.afterNPCEntityDespawn(serverLevel, this.getHousedNPCId());
+        }
     }
 
     @Override

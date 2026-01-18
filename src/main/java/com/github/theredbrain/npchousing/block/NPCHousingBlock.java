@@ -77,6 +77,8 @@ public class NPCHousingBlock extends BaseEntityBlock {
 
     public static boolean updateHousingBlockStatus(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable Player player) {
 
+        BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
+
         Pair<BlockPos, String> pair = NPCHousesHelper.getValidHomePosition(serverLevel, blockPos);
         ValidNPCHousePositionsSavedData validNPCHousePositionsSavedData = ValidNPCHousePositionsSavedData.getValidNpcHousePositions(serverLevel);
 
@@ -103,13 +105,13 @@ public class NPCHousingBlock extends BaseEntityBlock {
             houseIsValid = false;
         }
 
-//        if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
-////            NPCHousingBlockEntity.NPCHousingBlockSettingsData npcHousingBlockSettingsData = npcHousingBlockEntity.getNpcHousingBlockSettingsData();
-//            NPCHousingBlockEntity.HousedNPCData housedNPCData = npcHousingBlockEntity.getHousedNpcData();
-//
-////            String default_npc_id = npcHousingBlockSettingsData.default_npc_id();
-//            npcHousingBlockEntity.setHousedNpcData(new NPCHousingBlockEntity.HousedNPCData(pair.getLeft(), /*default_npc_id.isEmpty() ? */housedNPCData.reserved_npc_id()/* : default_npc_id*/, housedNPCData.npc_id(), housedNPCData.npc_uuid_string()));
-//        }
+        if (blockEntity instanceof NPCHousingBlockEntity npcHousingBlockEntity) {
+//            NPCHousingBlockEntity.NPCHousingBlockSettingsData npcHousingBlockSettingsData = npcHousingBlockEntity.getNpcHousingBlockSettingsData();
+            NPCHousingBlockEntity.HousedNPCData housedNPCData = npcHousingBlockEntity.getHousedNpcData();
+
+//            String default_npc_id = npcHousingBlockSettingsData.default_npc_id();
+            npcHousingBlockEntity.setHousedNpcData(new NPCHousingBlockEntity.HousedNPCData(pair.getLeft(), /*default_npc_id.isEmpty() ? */housedNPCData.reserved_npc_id()/* : default_npc_id*/, housedNPCData.npc_id(), housedNPCData.npc_uuid_string()));
+        }
 
         BlockState blockState2 = blockState.trySetValue(HAS_VALID_HOUSE, houseIsValid);
         serverLevel.setBlock(blockPos, blockState2, Block.UPDATE_ALL);

@@ -103,24 +103,25 @@ public class ServerEventsRegistry {
         }
 
         // clean up
-        if (serverLevel.getGameTime() % 200L == 0L) {// 1200L
+        if (serverLevel.getGameTime() % 300L == 0L) {// 1200L
 
             NPCStatesSavedData npcStatesSavedData = NPCStatesSavedData.getNPCStatesSavedData(serverLevel);
 
             for (Map.Entry<String, NPCState> npcStateEntry : npcStatesSavedData.getNPCStates().entrySet()) {
                 NPCState npcState = npcStateEntry.getValue();
 
+                NPCHousing.info(npcStateEntry.getKey() + ": " + npcState);
 //                if (!npcState.unlocked() || npcState.should_despawn()) {
 //                    continue;
 //                }
 
-                if (!npcState.isHomeless() && npcState.uuid_string().isEmpty()) {
-                    // has home pos, but has no uuid
-                    NPCStatesHelper.setHousingBlockPosition(serverLevel, npcStateEntry.getKey(), new BlockPos(NPCState.DEFAULT_HOUSING_BLOCK_POS));
-
-                    NPCHousing.sendDebuggingMessage("cleaned up housing position for npc: " + npcStateEntry.getKey(), null);
-
-                }
+//                if (!npcState.isHomeless() && npcState.uuid_string().isEmpty()) {
+//                    // has home pos, but has no uuid
+//                    NPCStatesHelper.setHousingBlockPosition(serverLevel, npcStateEntry.getKey(), new BlockPos(NPCState.DEFAULT_HOUSING_BLOCK_POS));
+//
+//                    NPCHousing.sendDebuggingMessage("cleaned up housing position for npc: " + npcStateEntry.getKey(), null);
+//
+//                }
 
                 if (!npcState.uuid_string().isEmpty()) {
                     Entity entity = serverLevel.getEntity(UUID.fromString(npcState.uuid_string()));
@@ -144,7 +145,8 @@ public class ServerEventsRegistry {
         // daily updates
 
         // beginning of night
-        if (serverLevel.getGameTime() % 24000L == 12600L) {
+//        if (serverLevel.getGameTime() % 24000L == 12600L) {
+        if (serverLevel.getGameTime() % 600L == 0L) {
 
             NPCStatesSavedData npcStatesSavedData = NPCStatesSavedData.getNPCStatesSavedData(serverLevel);
 
@@ -153,6 +155,8 @@ public class ServerEventsRegistry {
 
                 if (npcState.despawn_counter() > 0) {
                     NPCStatesHelper.updateDespawnCounter(serverLevel, npcStateEntry.getKey());
+
+                    NPCHousing.sendDebuggingMessage("updated despawn counter for " + npcStateEntry.getKey(), null);
                 }
             }
         }
