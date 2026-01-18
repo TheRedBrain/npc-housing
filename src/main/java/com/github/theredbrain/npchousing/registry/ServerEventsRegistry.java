@@ -10,12 +10,14 @@ import com.github.theredbrain.npchousing.world.level.saveddata.ValidNPCHousePosi
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Map;
+import java.util.UUID;
 
 public class ServerEventsRegistry {
 
@@ -26,20 +28,14 @@ public class ServerEventsRegistry {
     }
 
     public static void npcHousingLevelLogic(ServerLevel serverLevel) {
-        if (serverLevel.getGameTime() % 20L == 0L) {// 200L
 
-            boolean bl = true;
-
-            if (bl) NPCHousing.info("############# npcHousingLevelLogic #############");
+        // main npc housing logic
+        if (serverLevel.getGameTime() % 200L == 0L) {
 
             if (serverLevel.dimension() == Level.OVERWORLD) {
 
-                if (bl) NPCHousing.info("current dimension: " + serverLevel.dimension());
-
                 NPCStatesSavedData npcStatesSavedData = NPCStatesSavedData.getNPCStatesSavedData(serverLevel);
                 if (npcStatesSavedData.getNPCStates().isEmpty()) {
-
-                    if (bl) NPCHousing.info("populate empty npc states data");
 
                     NPCStatesHelper.populateNPCStates(serverLevel.getServer(), serverLevel);
                 }
@@ -60,15 +56,16 @@ public class ServerEventsRegistry {
                         NPCHousingBlockEntity.HousedNPCData housedNPCData = npcHousingBlockEntity.getHousedNpcData();
                         String reserved_npc_id = housedNPCData.reserved_npc_id();
                         String new_npc_id = housedNPCData.npc_id();
-                        boolean isVacant = housedNPCData.npc_id().isEmpty();
+//                        boolean isVacant = housedNPCData.npc_id().isEmpty();
 
                         // remove outdated reserved_npc_id from housing block
                         if (!reserved_npc_id.isEmpty()) {
 
-                            if (bl) NPCHousing.info("remove outdated reserved_npc_id from housing block");
-
                             if (!npcStatesSavedData.getNPCStates().get(reserved_npc_id).reserved_housing_block_pos().equals(blockPos)) {
                                 reserved_npc_id = "";
+
+                                NPCHousing.sendDebuggingMessage("remove outdated reserved_npc_id from housing block", null);
+
                             }
                         }
 
@@ -76,39 +73,24 @@ public class ServerEventsRegistry {
                             String npcID = npcStateEntry.getKey();
                             NPCState npcState = npcStateEntry.getValue();
 
-                            if (bl) NPCHousing.info("npcID: " + npcID);
-                            if (bl) NPCHousing.info("npcState: " + npcState);
-
-                            // update despawn counter
-                            NPCStatesHelper.updateDespawnCounter(serverLevel, npcID);
-
-                            if (!npcState.unlocked() || npcState.should_despawn()) {
-                                if (bl) NPCHousing.info("!npcState.unlocked() || npcState.should_despawn()");
-                                continue;
-                            }
-
                             // check if house is reserved for this npc
                             if (npcState.hasReservedHouse() && npcState.reserved_housing_block_pos().equals(blockPos)) {
-
-                                if (bl) NPCHousing.info("check if house is reserved for this npc");
 
                                 reserved_npc_id = npcID;
                                 NPCStatesHelper.setHousingBlockPosition(serverLevel, npcID, blockPos);
                                 new_npc_id = npcID;
-                                isVacant = false;
+//                                isVacant = false;
 
-                                continue;
+                                break;
                             }
 
                             // pair homeless npc to this house
-                            if (isVacant && npcState.isHomeless() && !npcState.hasReservedHouse() && reserved_npc_id.isEmpty()) {
+                            if (/*isVacant && */npcState.isHomeless() && !npcState.hasReservedHouse() && reserved_npc_id.isEmpty()) {
 
-                                if (bl) NPCHousing.info("pair homeless npc to this house");
-
-                                // assign unlocked npcs
                                 NPCStatesHelper.setHousingBlockPosition(serverLevel, npcID, blockPos);
                                 new_npc_id = npcID;
-                                isVacant = false;
+//                                isVacant = false;
+                                break;
                             }
 
                         }
@@ -119,19 +101,58 @@ public class ServerEventsRegistry {
                 }
             }
         }
+
         // clean up
-        if (serverLevel.getGameTime() % 20L == 0L) {// 1200L
+        if (serverLevel.getGameTime() % 200L == 0L) {// 1200L
 
             NPCStatesSavedData npcStatesSavedData = NPCStatesSavedData.getNPCStatesSavedData(serverLevel);
 
             for (Map.Entry<String, NPCState> npcStateEntry : npcStatesSavedData.getNPCStates().entrySet()) {
                 NPCState npcState = npcStateEntry.getValue();
 
-                if (!npcState.isHomeless() && npcState.uuidString().isEmpty()) {
+//                if (!npcState.unlocked() || npcState.should_despawn()) {
+//                    continue;
+//                }
+
+                if (!npcState.isHomeless() && npcState.uuid_string().isEmpty()) {
                     // has home pos, but has no uuid
                     NPCStatesHelper.setHousingBlockPosition(serverLevel, npcStateEntry.getKey(), new BlockPos(NPCState.DEFAULT_HOUSING_BLOCK_POS));
-//                } else if (npcState.isHomeless() && !npcState.uuidString().isEmpty()) {
 
+                    NPCHousing.sendDebuggingMessage("cleaned up housing position for npc: " + npcStateEntry.getKey(), null);
+
+                }
+
+                if (!npcState.uuid_string().isEmpty()) {
+                    Entity entity = serverLevel.getEntity(UUID.fromString(npcState.uuid_string()));
+                    if (entity == null) {
+                        NPCStatesHelper.setUUIDString(serverLevel, npcStateEntry.getKey(), "");
+
+                        NPCHousing.sendDebuggingMessage("cleaned up uuid string for npc: " + npcStateEntry.getKey(), null);
+
+                    }
+                }
+
+                if (npcState.isHomeless() && !npcState.uuid_string().isEmpty() && npcState.despawn_counter() < 1 && npcState.max_despawn_counter() > 0 && !npcState.should_despawn()) {
+
+                    NPCStatesHelper.setDespawnCounter(serverLevel, npcStateEntry.getKey(), npcState.max_despawn_counter());
+
+                    NPCHousing.sendDebuggingMessage("set despawn counter of " + npcState.max_despawn_counter() + " for: " + npcStateEntry.getKey(), null);
+                }
+            }
+        }
+
+        // daily updates
+
+        // beginning of night
+        if (serverLevel.getGameTime() % 24000L == 12600L) {
+
+            NPCStatesSavedData npcStatesSavedData = NPCStatesSavedData.getNPCStatesSavedData(serverLevel);
+
+            for (Map.Entry<String, NPCState> npcStateEntry : npcStatesSavedData.getNPCStates().entrySet()) {
+                NPCState npcState = npcStateEntry.getValue();
+
+                if (npcState.despawn_counter() > 0) {
+                    NPCStatesHelper.updateDespawnCounter(serverLevel, npcStateEntry.getKey());
                 }
             }
         }
