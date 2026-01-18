@@ -77,10 +77,6 @@ public class NPCHousingBlock extends BaseEntityBlock {
 
     public static boolean updateHousingBlockStatus(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable Player player) {
 
-        NPCHousing.info("############# NPCHousingBlock::updateHousingBlockStatus #############");
-
-        BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-
         Pair<BlockPos, String> pair = NPCHousesHelper.getValidHomePosition(serverLevel, blockPos);
         ValidNPCHousePositionsSavedData validNPCHousePositionsSavedData = ValidNPCHousePositionsSavedData.getValidNpcHousePositions(serverLevel);
 
@@ -91,10 +87,7 @@ public class NPCHousingBlock extends BaseEntityBlock {
 
         if (pair.getLeft() != BlockPos.ZERO) {
 
-            NPCHousing.info("home_pos != BlockPos.ZERO");
-
             if (!listContainsPosition) {
-                NPCHousing.info("listContainsPosition");
                 newList.add(blockPos);
                 validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
             }
@@ -102,10 +95,7 @@ public class NPCHousingBlock extends BaseEntityBlock {
             houseIsValid = true;
         } else {
 
-            NPCHousing.info("home_pos == BlockPos.ZERO");
-
             if (listContainsPosition) {
-                NPCHousing.info("listContainsPosition");
                 newList.remove(blockPos);
                 validNPCHousePositionsSavedData.setValidNpcHousePositions(newList);
             }
@@ -123,13 +113,8 @@ public class NPCHousingBlock extends BaseEntityBlock {
 
         BlockState blockState2 = blockState.trySetValue(HAS_VALID_HOUSE, houseIsValid);
         serverLevel.setBlock(blockPos, blockState2, Block.UPDATE_ALL);
-//        serverLevel.sendBlockUpdated(blockPos, blockState, blockState, Block.UPDATE_ALL);
 
-        if (player != null) {
-            player.displayClientMessage(Component.translatable(pair.getRight() + " " + pair.getLeft()), true);
-        } else {
-            NPCHousing.info(pair.getRight() + " " + pair.getLeft());
-        }
+        NPCHousing.sendDebuggingMessage(pair.getRight() + " " + pair.getLeft(), player);
         return houseIsValid;
     }
 }

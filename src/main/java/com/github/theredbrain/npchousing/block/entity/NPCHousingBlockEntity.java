@@ -7,6 +7,7 @@ import com.github.theredbrain.npchousing.data.HousedNPC;
 import com.github.theredbrain.npchousing.logic.npcstates.NPCState;
 import com.github.theredbrain.npchousing.logic.npcstates.NPCStatesHelper;
 import com.github.theredbrain.npchousing.registry.EntityRegistry;
+import com.github.theredbrain.npchousing.registry.EnvironmentAttributesRegistry;
 import com.github.theredbrain.npchousing.registry.Tags;
 import com.github.theredbrain.npchousing.world.entity.passive.HousedNPCEntity;
 import com.github.theredbrain.npchousing.world.level.saveddata.ValidNPCHousePositionsSavedData;
@@ -105,7 +106,7 @@ public class NPCHousingBlockEntity extends BlockEntity {
     public static void invalidHouseTick(Level level, BlockPos pos, BlockState state, NPCHousingBlockEntity npcHousingBlockEntity) {
         if (level instanceof ServerLevel serverLevel && level.getGameTime() % 80L == 0L) {
 
-            NPCHousing.info("############# NPCHousingBlockEntity::invalidHouseTick #############");
+            NPCHousing.sendDebuggingMessage("NPCHousingBlockEntity::invalidHouseTick at " + pos.toShortString(), null);
 
             NPCHousingBlock.updateHousingBlockStatus(state, serverLevel, pos, null);
         }
@@ -119,50 +120,52 @@ public class NPCHousingBlockEntity extends BlockEntity {
                 return;
             }
 
-            NPCHousing.info("############# NPCHousingBlockEntity::validHouseTick #############");
+            NPCHousing.sendDebuggingMessage("NPCHousingBlockEntity::validHouseTick at " + pos.toShortString(), null);
 
             HousedNPCData housedNPCData = npcHousingBlockEntity.getHousedNpcData();
 
-            NPCHousing.info("housedNPCData: " + housedNPCData);
-
             // house is vacant
             if (housedNPCData.npc_id().isEmpty()) {
-                NPCHousing.info("house is vacant");
+
+                NPCHousing.sendDebuggingMessage("house is vacant", null);
+
             } else {
 
-                NPCHousing.info("house has owner");
+                if (serverLevel.environmentAttributes().getValue(EnvironmentAttributesRegistry.NPCS_TELEPORT_TO_HOUSES, pos)) {
 
-//                if (serverLevel.environmentAttributes().getValue(EnvironmentAttributesRegistry.NPCS_TELEPORT_TO_HOUSES, pos)) {
+                    NPCState npcState = NPCStatesHelper.getNPCState(serverLevel, housedNPCData.npc_id());
 
-                NPCState npcState = NPCStatesHelper.getNPCState(serverLevel, housedNPCData.npc_id());
+                    if (npcState.uuid_string().isEmpty()) {
+                        if (npcHousingBlockEntity.spawnEntity()) {
 
-                if (npcState.uuidString().isEmpty()) {
-                    // TODO spawn npc at home position
-                    NPCHousing.info("relevant npc has not spawned yet");
-                    if (npcHousingBlockEntity.spawnEntity()) {
-                        NPCHousing.info("spawning successful");
-                    } else {
-                        NPCHousing.info("spawning unsuccessful");
-                    }
-                } else {
-                    try {
-                        UUID uuid = UUID.fromString(npcState.uuidString());
-                        Entity entity = serverLevel.getEntity(uuid);
-                        if (entity instanceof HousedNPCEntity housedNPCEntity) {
-                            BlockPos npcHomePosition = npcHousingBlockEntity.getHousedNpcData().npc_home_position();
-                            housedNPCEntity.teleportTo(serverLevel, npcHomePosition.getX() + 0.5, npcHomePosition.getY(), npcHomePosition.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
-                            NPCHousing.info("Teleporting NPC to home position: " + npcHousingBlockEntity.getHousedNpcData().npc_home_position());
-                        } else if (entity != null) {
-                            NPCHousing.info("NPC House referenced a non-HousedNPC entity. It will be discarded!");
-                            entity.discard();
-                            NPCStatesHelper.setUUIDString(serverLevel, housedNPCData.npc_id(), "");
+                            NPCHousing.sendDebuggingMessage("spawning of new npc successful", null);
+
+                        } else {
+
+                            NPCHousing.sendDebuggingMessage("spawning of new npc unsuccessful", null);
+
                         }
-                    } catch (IllegalArgumentException illegalArgumentException) {
-                        NPCStatesHelper.setUUIDString(serverLevel, housedNPCData.npc_id(), "");
-                        NPCHousing.info("Invalid UUID found in a NPC State! This should not have happened!");
+                    } else {
+                        try {
+                            UUID uuid = UUID.fromString(npcState.uuid_string());
+                            Entity entity = serverLevel.getEntity(uuid);
+                            if (entity instanceof HousedNPCEntity housedNPCEntity) {
+                                BlockPos npcHomePosition = npcHousingBlockEntity.getHousedNpcData().npc_home_position();
+                                housedNPCEntity.teleportTo(serverLevel, npcHomePosition.getX() + 0.5, npcHomePosition.getY(), npcHomePosition.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+                                NPCHousing.sendDebuggingMessage("Teleporting NPC to home position: " + npcHousingBlockEntity.getHousedNpcData().npc_home_position().toShortString(), null);
+                            } else if (entity != null) {
+                                entity.discard();
+                                NPCStatesHelper.setUUIDString(serverLevel, housedNPCData.npc_id(), "");
+
+                                NPCHousing.sendDebuggingMessage("NPC House referenced a non-HousedNPC entity. The entity will be discarded!", null);
+
+                            }
+                        } catch (IllegalArgumentException illegalArgumentException) {
+                            NPCStatesHelper.setUUIDString(serverLevel, housedNPCData.npc_id(), "");
+                            NPCHousing.info("Invalid UUID found in a NPC State! This should not have happened!");
+                        }
                     }
                 }
-//                }
             }
         }
     }
@@ -190,11 +193,8 @@ public class NPCHousingBlockEntity extends BlockEntity {
 
     protected boolean spawnEntity() {
         if (this.level instanceof ServerLevel serverLevel) {
-//            Optional<EntityType<?>> optional = EntityType.fromNbt(this.entityTypeCompound);
-//            if (optional.isEmpty()) {
-//                return false;
 
-            NPCHousing.info("############# NPCHousingBlockEntity::spawnEntity #############");
+            NPCHousing.sendDebuggingMessage("NPCHousingBlockEntity::spawnEntity", null);
 
             RandomSource randomSource = serverLevel.getRandom();
 
@@ -202,20 +202,10 @@ public class NPCHousingBlockEntity extends BlockEntity {
                 ValueInput valueInput = TagValueInput.create(scopedCollector, serverLevel.registryAccess(), this.entityTypeCompound);
                 Optional<EntityType<?>> optional = EntityType.by(valueInput);
                 if (optional.isEmpty()) {
-
-                    NPCHousing.info("optional.isEmpty()");
-
                     return false;
                 }
                 BlockPos blockPos = this.getHousedNpcData().npc_home_position();
 
-//            if (serverLevel.getBlockEntity(blockPos) instanceof EntranceDelegationBlockEntity entranceDelegationBlockEntity) {
-//                MutablePair<BlockPos, MutablePair<Double, Double>> entrance = entranceDelegationBlockEntity.getTargetEntrance(serverLevel);
-//
-//                blockPos = entrance.getLeft();
-//                yaw = entrance.getRight().getLeft();
-//                pitch = entrance.getRight().getRight();
-//            }
                 double d = (double) blockPos.getX() + 0.5;
                 double e = (double) blockPos.getY();
                 double f = (double) blockPos.getZ() + 0.5;
@@ -227,28 +217,20 @@ public class NPCHousingBlockEntity extends BlockEntity {
                     return entity1;
                 });
                 if (entity == null) {
-
-                    NPCHousing.info("entity == null");
-
                     return false;
                 }
-//            entity.setBodyYaw((float) yaw);
-//            entity.setHeadYaw((float) yaw);
                 entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360.0F, (float) entity.getXRot());
                 if (entity instanceof Mob) {
                     if (this.entityTypeCompound.contains("id")) {
                         ((Mob) entity).finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null);
                     }
 
-                    // equipment
+                    // TODO equipment
 //                    if (equipment_loot_table resourceKey != null) {
 //                        ((Mob) entity).equip(new EquipmentTable(equipment_loot_table, 0.0F));
 //                    }
                 }
                 if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {
-
-                    NPCHousing.info("!serverLevel.tryAddFreshEntityWithPassengers(entity)");
-
                     return false;
                 }
                 serverLevel.levelEvent(2004, blockPos, 0);
@@ -256,16 +238,16 @@ public class NPCHousingBlockEntity extends BlockEntity {
 
                 if (entity instanceof HousedNPCEntity housedNPCEntity) {
 
-                    NPCHousing.info("entity instanceof HousedNPCEntity");
-
                     housedNPCEntity.setVillagerData(new VillagerData(
                             this.housedNPC.villagerType(),
                             this.housedNPC.villagerProfession(),
                             1
                     ));
+                    housedNPCEntity.setHousedNPCId(this.getHousedNpcData().npc_id());
 
                     String uuidString = housedNPCEntity.getStringUUID();
                     this.setHousedNpcData(new HousedNPCData(this.getHousedNpcData().npc_home_position(), this.getHousedNpcData().reserved_npc_id(), this.getHousedNpcData().npc_id(), uuidString));
+
                     NPCStatesHelper.setUUIDString(serverLevel, this.getHousedNpcData().npc_id(), uuidString);
 
                     // attribute modifiers
@@ -286,7 +268,7 @@ public class NPCHousingBlockEntity extends BlockEntity {
 //                        });
 //                    }
 //                    if (entity instanceof MobEntity mobEntity) {
-//                        ((MobEntity) entity).playSpawnEffects(); // TODO make optional
+//                        ((MobEntity) entity).playSpawnEffects();
 //
 //                        if (this.spawningMode == SpawningMode.BOUND || this.spawningMode == SpawningMode.BOUND_RESPAWN) {
 //                            mobEntity.setPersistent();
@@ -297,7 +279,7 @@ public class NPCHousingBlockEntity extends BlockEntity {
 //                            ((DuckMobEntityMixin) mobEntity).scriptblocks$setUseRelayBlockPos(this.pos.add(this.useRelayBlockPositionOffset));
 //                        }
 //                    }
-                    housedNPCEntity.spawnAnim();
+                    housedNPCEntity.spawnAnim(); // TODO make optional
                     housedNPCEntity.setPersistenceRequired();
                 }
                 return true;
